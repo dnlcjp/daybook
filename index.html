@@ -22,7 +22,7 @@
   --line: #e6e9ef; --track: #e6e9ef; --field: #f4f5f8; --edge: #8a93a6;
   --action: #1f3fae; --on-action: #ffffff;
   --bad: #b3202c; --bad-bg: #fcecee; --warn: #8a5a00; --warn-bg: #fdf3dc;
-  --payment: #7a4fae; --saving: #2a8553; --fun: #c96a1c; --daily: #2f5fd0; --goal: #1f3fae; --good: #1f6e43; --good-bg: #e6f4ec;
+  --payment: #7a4fae; --saving: #2a8553; --fun: #c96a1c; --daily: #2f5fd0; --goal: #1f3fae; --hero: #1c2d6b; --good: #1f6e43; --good-bg: #e6f4ec;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -30,7 +30,7 @@
   --line: #273045; --track: #2a3349; --field: #111726; --edge: #69738c;
   --action: #a3b8ff; --on-action: #101a3a;
   --bad: #ff9aa2; --bad-bg: #3a1f28; --warn: #ffd06a; --warn-bg: #362c17;
-  --payment: #b493e0; --saving: #5dbd88; --fun: #ec9c5a; --daily: #84a6ff; --goal: #a3b8ff; --good: #7ad3a0; --good-bg: #173226;
+  --payment: #b493e0; --saving: #5dbd88; --fun: #ec9c5a; --daily: #84a6ff; --goal: #a3b8ff; --hero: #22316b; --good: #7ad3a0; --good-bg: #173226;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -51,7 +51,7 @@ h3 { font-size: 16px; font-weight: 600; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
-.card { background: var(--card); border-radius: 16px; padding: 16px; }
+.card { background: var(--card); border-radius: 20px; padding: 18px; }
 .soft { color: var(--soft); font-size: 14px; }
 .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -91,14 +91,18 @@ header { margin-bottom: 8px; }
 
 /* Home */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.hero { padding: 12px 4px 8px; }
-.big { font-size: clamp(38px, 13vw, 54px); line-height: 1.1; font-weight: 700; letter-spacing: -.025em; margin: 2px 0 14px; }
+.hero { background: var(--hero); color: #fff; border-radius: 22px; padding: 20px;
+  --daily: #a9c0ff; --warn: #ffd06a; --bad: #ffa9b0; --track: rgb(255 255 255 / .18); }
+#perDay strong { display: block; font-size: 17px; }
+.hero h2 { font-size: 15px; font-weight: 600; opacity: .86; }
+.big { font-size: clamp(36px, 12vw, 50px); line-height: 1.1; font-weight: 700; letter-spacing: -.025em; margin: 2px 0 14px; }
 .bar { display: block; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .3s; }
 .hero .bar + p { margin-top: 12px; }
 .replink { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 64px; border: 0; padding: 12px 16px; text-align: left; }
 .replink b { display: block; font-weight: 600; }
 #repBody h3 { margin: 24px 0 6px; font-size: 16px; }
+.brief { margin: 18px 0 16px; }
 .saved { font-size: clamp(34px, 11vw, 46px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
 .plain .sum:last-child { border: 0; margin: 0; padding: 3px 0; color: var(--soft); font-weight: 400; }
 #repBody .sum span:first-child { overflow-wrap: anywhere; padding-right: 16px; }
@@ -118,7 +122,11 @@ header { margin-bottom: 8px; }
 .split { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--track); margin: 16px 0 8px; }
 .split i { display: block; height: 100%; }
 .acts { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; }
+.ico { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--card)); }
+.ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bhead b { display: flex; align-items: center; gap: 12px; }
+.item.hasico { justify-content: flex-start; gap: 12px; }
+.item.hasico > span:nth-child(2) { flex: 1; min-width: 0; }
 .budget { border-top: 1px solid var(--line); }
 .budget:first-child { border-top: 0; }
 .bhead { display: block; width: 100%; background: none; border: 0; padding: 14px 0; text-align: left; border-radius: 8px; }
@@ -166,9 +174,11 @@ dialog .link { justify-self: center; }
 #addedAt { margin-top: 8px; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pick label { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 12px; font-size: 15px; line-height: 1.2; }
+.pick label { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 16px; font-size: 15px; line-height: 1.2; }
 .pick input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; }
-.pick label:has(input:checked) { background: var(--action); border-color: var(--action); color: var(--on-action); font-weight: 600; }
+.pick label:has(input:checked) { border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, var(--card)); font-weight: 600; }
+.pick label:has(input:checked) .ico { background: var(--c); color: var(--card); }
+.pick .ico { width: 34px; height: 34px; border-radius: 10px; }
 .pick label:has(input:focus-visible) { outline: 3px solid var(--action); outline-offset: 2px; }
 .err { color: var(--bad); font-size: 15px; font-weight: 600; margin-top: 6px; }
 .pct { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; gap: 10px; align-items: center; padding: 5px 0; }
@@ -176,6 +186,23 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .pct .money:has([readonly]) { background: none; border-style: dashed; }
 .pct .money span { padding: 0 12px 0 0; }
 .pct .money input[type=text] { padding: 10px 4px 10px 12px; }
+
+/* Add spending */
+#addDlg { border-radius: 26px 26px 0 0; }
+.amount { background: var(--field); border-radius: 20px; padding: 14px 18px 10px; }
+.amount:focus-within { box-shadow: inset 0 0 0 2px var(--action); }
+.amount label { font-size: 14px; color: var(--soft); font-weight: 600; }
+.amount div { display: flex; align-items: baseline; gap: 10px; }
+.amount span { font-size: 22px; font-weight: 600; color: var(--soft); }
+.amount input[type=text] { flex: 1; min-width: 0; border: 0; background: none; padding: 0; min-height: 56px; font-size: 42px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.amount input:focus-visible { outline: none; }
+#what { border-color: var(--line); border-radius: 14px; }
+#addDlg .chips { margin-top: 10px; }
+#addDlg .chips button { background: none; }
+.dateRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.dateRow label { font-weight: 600; font-size: 15px; }
+.dateRow input[type=date] { width: auto; min-width: 150px; border-color: var(--line); border-radius: 14px; }
+#addSave { min-height: 54px; border-radius: 16px; font-size: 17px; }
 
 /* Bottom menu */
 nav { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
@@ -264,11 +291,6 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
       <div id="bills"></div>
       <div class="chips" id="billChips"></div>
     </div>
-    <div class="card" id="checkCard" hidden>
-      <h2>Quick check</h2>
-      <div id="checks"></div>
-      <p class="soft">A general guide from the Malaysian Financial Planning Council, not a rule.</p>
-    </div>
   </section>
 
   <section class="tab" id="goalTab" hidden>
@@ -318,24 +340,25 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
 <dialog id="addDlg" aria-labelledby="addT">
   <form id="form" novalidate>
     <div class="row"><h2 id="addT" tabindex="-1" autofocus>Add spending</h2><button class="link" type="button" data-close>Cancel</button></div>
-    <div class="chips" id="chips"></div>
-    <div class="field">
-      <label for="amount">Amount</label>
-      <div class="money bigmoney"><span>RM</span><input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="amountErr"></div>
+    <div>
+      <div class="amount">
+        <label for="amount">Amount</label>
+        <div><span>RM</span><input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="amountErr"></div>
+      </div>
       <p class="err" id="amountErr" hidden>Enter an amount, like 8.50.</p>
     </div>
     <div class="field" id="whatField">
       <label for="what">What did you buy?</label>
-      <input id="what" type="text" maxlength="60" autocomplete="off" placeholder="Nasi lemak" aria-describedby="whatErr">
+      <input id="what" type="text" maxlength="60" autocomplete="off" placeholder="Type or tap below" aria-describedby="whatErr">
       <p class="err" id="whatErr" hidden>Type what you bought.</p>
+      <div class="chips" id="chips"></div>
     </div>
     <fieldset id="pickField">
       <legend>Budget</legend>
       <div class="pick" id="pick"></div>
     </fieldset>
-    <div class="field">
-      <label for="date">Date</label>
-      <input id="date" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="dateErr">
+    <div>
+      <div class="dateRow"><label for="date">Date</label><input id="date" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="dateErr"></div>
       <p class="err" id="dateErr" hidden>Choose a date.</p>
       <p class="soft" id="addedAt" hidden></p>
     </div>
@@ -614,10 +637,13 @@ function topItems(list) {
   }
   return [...by.values()].sort((a, b) => b.sen - a.sen).slice(0, 5);
 }
+let repMore = false;
 function openReport(m) {
+  if (!$("reportDlg").open) repMore = false;
   const x = report(m);
   if (!x) return;
-  const body = $("repBody"), name = MONTHS[+m.slice(5) - 1];
+  let body = $("repBody");
+  const name = MONTHS[+m.slice(5) - 1];
   const line = (n, v) => { const p = el("div", "sum"); p.append(el("span", "", n), el("span", "num", v)); return p; };
   const group = (title, lines) => { const g = el("div"); g.append(...lines); body.append(el("h3", "", title), g); };
   $("repT").textContent = monthName(m) + " report";
@@ -631,6 +657,18 @@ function openReport(m) {
   if (x.saved >= 0) body.append(el("p", "soft", `${Math.round(x.saved / x.salary * 100)}% of your salary` +
     (x.ended && last && diff ? `, ${short(Math.abs(diff))} ${diff > 0 ? "more" : "less"} than ${MONTHS[+shift(m, -1).slice(5) - 1]}` : "") +
     (x.ended ? "" : ", if you spend no more Fun money")));
+
+  // Every finished month, newest first.
+  const done = Object.keys(state.months).filter(k => k < nowMonth() && state.months[k].salary).sort().reverse();
+  const all = done.reduce((t, k) => t + report(k).saved, 0), allName = done.length === 1 ? "Total saved, 1 month" : `Total saved, ${done.length} months`;
+  const brief = el("div", done.length ? "brief" : "brief plain");
+  brief.append(line("Salary", short(x.salary)), line("Spent", short(x.total)), ...(x.unspent ? [line("Not spent (bills and daily)", short(x.unspent))] : []));
+  if (done.length) brief.append(line(allName, short(all)));
+  const more = el("div"), toggle = button("", "btn wide", () => { repMore = !repMore; showMore(); });
+  const showMore = () => { more.hidden = !repMore; toggle.textContent = repMore ? "Hide details" : "Show details"; toggle.setAttribute("aria-expanded", String(repMore)); };
+  body.append(brief, toggle, more);
+  showMore();
+  body = more;
 
   if (x.planned && x.saved >= 0) group("How you saved it", [
     line("Saving", short(x.budgets.saving)),
@@ -653,19 +691,17 @@ function openReport(m) {
     body.append(el("h3", "", "Most spent on"), g);
   }
 
-  // Every finished month, newest first.
-  const done = Object.keys(state.months).filter(k => k < nowMonth() && state.months[k].salary).sort().reverse();
   if (done.length) {
-    const all = done.reduce((t, k) => t + report(k).saved, 0), g = el("div");
+    const g = el("div");
     for (const k of done.slice(0, 12)) {
       const b = button("", "item", () => { openReport(k); $("reportDlg").scrollTop = 0; });
       b.append(el("span", "", monthName(k)), el("span", "num go", short(report(k).saved)));
       g.append(b);
     }
-    const t = line(done.length === 1 ? "Total, 1 month" : `Total, ${done.length} months`, short(all));
-    g.append(t);
+    g.append(line(allName, short(all)));
     body.append(el("h3", "", "Saved each month"), g);
   }
+  group("Quick check", checkLines(m, state.months[m]));
   if (x.fromGoals) body.append(el("p", "soft hint", `You also paid ${short(x.fromGoals)} from goal money saved earlier.`));
   body.append(el("p", "soft hint", `Based on what you entered. You marked ${short(x.marked)} as moved to Saving in ${name}.`));
   if (!$("reportDlg").open) $("reportDlg").showModal();
@@ -749,14 +785,28 @@ function goalInfo(g) {
 
 /* ---------- Drawing the screen ---------- */
 const short = sen => rm(sen).replace(/\.00$/, "");   // RM 1,200 instead of RM 1,200.00
+// Simple line icons, one for each budget.
+const ICONS = {
+  payment: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
+  saving: "M12 4v10M8 10l4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",
+  fun: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z",
+  daily: "M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1",
+  goal: "M6 21V4M6 5h12l-3 4 3 4H6"
+};
+function icon(id) {
+  const box = el("span", "ico");
+  box.style.setProperty("--c", `var(--${id})`);
+  box.setAttribute("aria-hidden", "true");
+  box.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[id]}"/></svg>`;
+  return box;
+}
 const rows = {};
 for (const b of BUDGETS) {
   const box = el("div", "budget"), head = el("button", "bhead"), top = el("span", "row");
-  const name = el("b"), dot = el("span", "dot"), left = el("span", "left num"), bar = el("span", "bar"), fill = el("i");
+  const name = el("b"), left = el("span", "left num"), bar = el("span", "bar"), fill = el("i");
   head.type = "button";
   head.setAttribute("aria-expanded", "false");
-  dot.style.background = `var(--${b.id})`;
-  name.append(dot, b.name);
+  name.append(icon(b.id), b.name);
   bar.append(fill);
   top.append(name, left);
   head.append(top, bar);
@@ -785,7 +835,9 @@ function drawPick(chosen) {
   $("pick").replaceChildren(...list.map(([value, name]) => {
     const lab = el("label"), radio = el("input");
     Object.assign(radio, { type: "radio", name: "budget", value });
-    lab.append(radio, el("span", "", name));
+    const kind = value.startsWith("goal:") ? "goal" : value;
+    lab.style.setProperty("--c", `var(--${kind})`);
+    lab.append(radio, icon(kind), el("span", "", name));
     return lab;
   }));
   setPick(chosen);
@@ -806,7 +858,7 @@ function drawChips() {
   const chip = (label, fill) => button(label, "", () => { fill(); for (const id of ["what", "amount"]) if ($(id).value) $(id + "Err").hidden = true; });
   $("chips").replaceChildren(
     ...usual.map(u => chip((u.what.length > 20 ? u.what.slice(0, 19) + "…" : u.what) + " " + plain(u.sen), () => { $("what").value = u.what; $("amount").value = plain(u.sen); setPick(u.budget); })),
-    ...names.map(q => chip(q, () => { $("what").value = q; })));
+    ...names.map(q => chip(q, () => { $("what").value = q; guessBudget(); })));
 }
 
 function showValue(input, sen) {
@@ -920,7 +972,6 @@ function render() {
   }
 
   $("payday").value = state.payday;
-  drawCheck(data);
   drawGoals();
   drawBills();
   drawHistory(list, now);
@@ -950,10 +1001,8 @@ function lineButton(title, sub, value, run) {
 }
 
 // Saving at least 10% of income, and loans (not a home loan) at most 15%.
-function drawCheck(data) {
-  $("checkCard").hidden = !data.salary;
-  if (!data.salary) return;
-  const debt = sum(state.bills.filter(b => b.times && billIn(b, month)));
+function checkLines(m, data) {
+  const debt = sum(state.bills.filter(b => b.times && billIn(b, m)));
   const pct = v => Math.round(v / data.salary * 1000) / 10;
   const line = (name, value, guide, good, bad) => {
     const row = el("div", "check"), text = el("div");
@@ -962,9 +1011,10 @@ function drawCheck(data) {
     return row;
   };
   const saving = pct(data.budgets.saving), owed = pct(debt);
-  $("checks").replaceChildren(
+  return [
     line("Saving", saving, "Guide: 10% of salary or more", saving >= 10, "low"),
-    line("PayLater and loans", owed, "Guide: 15% of salary or less", owed <= 15, "high"));
+    line("PayLater and loans", owed, "Guide: 15% of salary or less", owed <= 15, "high"),
+    el("p", "soft", "A general guide from the Malaysian Financial Planning Council, not a rule.")];
 }
 
 function drawGoals() {
@@ -1013,6 +1063,7 @@ function drawBills() {
   $("billChips").hidden = !left.length;
 }
 
+const DAYS = 3;   // days of spending shown on Home
 // When the item was added. Shows the day too if that was not the day you spent it.
 function addedTime(s) {
   if (!s.at || s.bill) return "";
@@ -1032,9 +1083,9 @@ function drawHistory(list, now) {
   for (const s of list) (byDay[s.date] = byDay[s.date] || []).push(s);
   const y = new Date(); y.setDate(y.getDate() - 1);
   const dates = Object.keys(byDay).sort().reverse();
-  $("showAll").hidden = dates.length <= 7;
+  $("showAll").hidden = dates.length <= DAYS;
   $("showAll").textContent = showAll ? "Show less" : `Show all ${dates.length} days`;
-  for (const d of showAll ? dates : dates.slice(0, 7)) {
+  for (const d of showAll ? dates : dates.slice(0, DAYS)) {
     const sec = el("div", "day"), head = el("div", "row");
     head.append(el("h3", "", d === now ? "Today" : d === dayKey(y) ? "Yesterday" : shortDay(d)), el("span", "num", rm(counted(byDay[d]))));
     sec.append(head);
@@ -1043,7 +1094,10 @@ function drawHistory(list, now) {
       const sub = s.budget === "goal" ? `Paid from ${g.name} goal, not counted again`
         : g ? "Put aside from " + budgetName(s.budget)
         : budgetName(s.budget) + (s.bill ? ", automatic" : "");
-      sec.append(lineButton(s.what, addedTime(s) + sub, el("span", "num", rm(s.sen)), () => openAdd(s.id)));
+      const b = lineButton(s.what, addedTime(s) + sub, el("span", "num", rm(s.sen)), () => openAdd(s.id));
+      b.prepend(icon(s.goal ? "goal" : s.budget));
+      b.classList.add("hasico");
+      sec.append(b);
     }
     box.append(sec);
   }
@@ -1105,11 +1159,21 @@ $("reportOpen").onclick = () => openReport(month);
 $("showAll").onclick = () => { showAll = !showAll; render(); };
 
 // The same form adds a new item or changes an old one.
-let editItem = null;
+let editItem = null, picked = false;
+// The same name as before uses the same budget, unless you choose one yourself.
+function guessBudget() {
+  if (editItem || picked) return;
+  const name = $("what").value.trim().toLowerCase();
+  let last = null;
+  for (const s of state.spending)
+    if (name && !s.bill && !s.goal && s.what.toLowerCase() === name && (!last || s.at >= last.at)) last = s;
+  setPick(last ? last.budget : "daily");
+}
 function openAdd(id) {
   const s = id ? state.spending.find(x => x.id === id) : null;
   const aside = !!(s && s.goal && s.budget !== "goal");   // money put aside for a goal
   editItem = id || null;
+  picked = false;
   $("addT").textContent = !s ? "Add spending" : aside ? "Money put aside" : "Change spending";
   $("addSave").textContent = s ? "Save" : "Add";
   $("addDelete").hidden = !s;
@@ -1128,6 +1192,8 @@ function openAdd(id) {
   $("addDlg").scrollTop = 0;
 }
 $("add").onclick = () => openAdd(null);
+$("what").addEventListener("input", guessBudget);
+$("pick").addEventListener("change", () => { picked = true; });
 $("form").onsubmit = e => {
   e.preventDefault();
   const what = $("what").value.trim(), sen = readMoney($("amount").value), date = $("date").value;
@@ -1151,6 +1217,8 @@ $("form").onsubmit = e => {
   save();
   $("addDlg").close();
   openMonth(periodOf(date));   // show the month it was added to
+  // Make sure an item with an older date can be seen.
+  if (new Set(inMonth(month).map(s => s.date).filter(d => d > date)).size >= DAYS) { showAll = true; render(); }
   openTab("home");
   toast(old ? "Saved." : `Added ${what}, ${rm(sen)}.`, () => {
     state.spending = state.spending.filter(s => s.id !== item.id).concat(old || []);
