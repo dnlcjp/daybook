@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Money</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f5f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Money">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+/* Budget colours follow Malaysian banknotes: RM100 violet, RM5 green, RM20 orange, RM1 blue. */
+:root {
+  color-scheme: light;
+  --bg: #f4f5f8; --card: #ffffff; --ink: #141a2b; --soft: #5b6478;
+  --line: #e6e9ef; --track: #e6e9ef; --field: #f4f5f8; --edge: #8a93a6;
+  --action: #1f3fae; --on-action: #ffffff;
+  --bad: #b3202c; --bad-bg: #fcecee; --warn: #8a5a00; --warn-bg: #fdf3dc;
+  --payment: #7a4fae; --saving: #2a8553; --fun: #c96a1c; --daily: #2f5fd0; --goal: #1f3fae;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e121c; --card: #181e2c; --ink: #eceff6; --soft: #a2abbf;
+  --line: #273045; --track: #2a3349; --field: #111726; --edge: #69738c;
+  --action: #a3b8ff; --on-action: #101a3a;
+  --bad: #ff9aa2; --bad-bg: #3a1f28; --warn: #ffd06a; --warn-bg: #362c17;
+  --payment: #b493e0; --saving: #5dbd88; --fun: #ec9c5a; --daily: #84a6ff; --goal: #a3b8ff;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+html:has(dialog[open]) { overflow: hidden; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+           calc(100px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+header, main { max-width: 520px; margin: 0 auto; }
+.tab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 22px; line-height: 48px; }
+h2 { font-size: 17px; line-height: 1.3; }
+h3 { font-size: 16px; font-weight: 600; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+.card { background: var(--card); border-radius: 16px; padding: 16px; }
+.soft { color: var(--soft); font-size: 14px; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.badtext { color: var(--bad); }
+.warntext { color: var(--warn); }
+.note { display: block; width: 100%; text-align: left; border: 0; border-radius: 12px; padding: 12px 14px; font-size: 15px; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+.note.bad { background: var(--bad-bg); color: var(--bad); }
+
+.btn { min-height: 48px; border-radius: 12px; border: 1px solid var(--edge); background: transparent; padding: 10px 16px; font-weight: 600; }
+.btn.main { background: var(--action); color: var(--on-action); border-color: var(--action); }
+.wide { width: 100%; }
+.link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--action); font-weight: 600; }
+input[type=text], input[type=date], select {
+  width: 100%; min-height: 48px; font-size: 17px; background: var(--field);
+  border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px;
+}
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; text-align: left; }
+input::-webkit-date-and-time-value { text-align: left; }
+input::placeholder { color: var(--soft); opacity: 1; }
+.money { display: flex; align-items: center; background: var(--field); border: 1px solid var(--edge); border-radius: 12px; }
+.money span { padding-left: 12px; color: var(--soft); }
+.money input[type=text] { border: 0; background: none; padding-left: 8px; font-variant-numeric: tabular-nums; min-width: 0; }
+.money:focus-within { outline: 3px solid var(--action); outline-offset: 2px; }
+.money input:focus-visible { outline: none; }
+.bigmoney input[type=text] { font-size: 26px; font-weight: 700; min-height: 58px; }
+.bigmoney span { font-size: 19px; }
+
+/* Top bar */
+header { margin-bottom: 8px; }
+.month { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; }
+.month button { height: 48px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--action); border-radius: 12px; }
+.month button:disabled { opacity: .3; }
+.month select { -webkit-appearance: none; appearance: none; border: 0; background: none; text-align: center; text-align-last: center; font-weight: 700; font-size: 18px; padding: 0; }
+#range { text-align: center; margin-top: -8px; }
+#goNow { display: block; margin: 0 auto; }
+
+/* Home */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hero { padding: 12px 4px 8px; }
+.big { font-size: clamp(38px, 13vw, 54px); line-height: 1.1; font-weight: 700; letter-spacing: -.025em; margin: 2px 0 14px; }
+.bar { display: block; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .3s; }
+.hero .bar + p { margin-top: 12px; }
+.setup .btn { margin-top: 14px; }
+.setup p { margin-top: 4px; }
+.day { margin-top: 18px; }
+.day > .row { padding-bottom: 4px; color: var(--soft); font-size: 14px; }
+.day h3 { font-size: 14px; }
+.item { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 58px; padding: 8px 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
+.item > span:first-child { min-width: 0; }
+.item b { font-weight: 600; overflow-wrap: anywhere; display: block; line-height: 1.3; }
+.go::after { content: "›"; color: var(--soft); font-size: 20px; line-height: 1; margin-left: 10px; font-weight: 400; }
+
+/* Budget */
+.field > label, legend, .label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; padding: 0; }
+.split { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--track); margin: 16px 0 8px; }
+.split i { display: block; height: 100%; }
+.acts { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; }
+.budget { border-top: 1px solid var(--line); }
+.budget:first-child { border-top: 0; }
+.bhead { display: block; width: 100%; background: none; border: 0; padding: 14px 0; text-align: left; border-radius: 8px; }
+.bhead b { font-weight: 600; }
+.bhead .bar { margin-top: 10px; }
+.left { font-weight: 600; text-align: right; }
+.bedit { padding-bottom: 16px; }
+.bedit .money { flex: 0 1 160px; min-width: 146px; }
+.bedit .soft { white-space: normal; }
+.sum { display: flex; justify-content: space-between; padding: 3px 0; font-size: 15px; color: var(--soft); }
+.sum:last-child { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 7px; color: var(--ink); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; border-radius: 22px; border: 1px solid var(--line); background: var(--field); padding: 6px 14px; font-size: 15px; }
+#billChips { margin-top: 12px; }
+
+/* Goals */
+.tick { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; font-size: 15px; }
+.tick input { width: 24px; height: 24px; margin: 0; accent-color: var(--action); flex: none; }
+.check { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.check:first-child { border-top: 0; }
+.check b { font-weight: 600; display: block; }
+.oktext { color: var(--saving); font-weight: 600; }
+:root[data-theme="light"] .oktext { color: #1f6e43; }
+.goals { display: grid; gap: 16px; }
+.goal h2 { font-size: 18px; overflow-wrap: anywhere; }
+.goal .bar { margin: 12px 0 10px; }
+.goal .note { margin-top: 12px; }
+.goal .btn { margin-top: 14px; }
+.empty { text-align: center; padding: 32px 20px; }
+.empty h2 { font-size: 19px; }
+.empty p { margin: 6px 0 20px; }
+
+/* Settings */
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Pop-up sheets */
+dialog { border: 0; border-radius: 20px 20px 0 0; padding: 8px 20px calc(20px + env(safe-area-inset-bottom)); margin: auto auto 0; width: 100%; max-width: 520px; max-height: 92dvh; overflow: auto; background: var(--card); color: var(--ink); }
+dialog::backdrop { background: rgb(5 8 18 / .5); }
+dialog form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+dialog h2 { font-size: 19px; outline: none; }
+dialog .link { justify-self: center; }
+.link.badtext { color: var(--bad); }
+@media (min-width: 560px) { dialog { margin: auto; border-radius: 20px; } }
+#addedAt { margin-top: 8px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pick label { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 12px; font-size: 15px; line-height: 1.2; }
+.pick input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; }
+.pick label:has(input:checked) { background: var(--action); border-color: var(--action); color: var(--on-action); font-weight: 600; }
+.pick label:has(input:focus-visible) { outline: 3px solid var(--action); outline-offset: 2px; }
+.err { color: var(--bad); font-size: 15px; font-weight: 600; margin-top: 6px; }
+.pct { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; gap: 10px; align-items: center; padding: 5px 0; }
+.pct input[readonly] { color: var(--soft); }
+.pct .money:has([readonly]) { background: none; border-style: dashed; }
+.pct .money span { padding: 0 12px 0 0; }
+.pct .money input[type=text] { padding: 10px 4px 10px 12px; }
+
+/* Bottom menu */
+nav { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+nav div { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; }
+nav button { border: 0; background: none; min-height: 52px; padding: 4px 0; font-size: 12px; font-weight: 600; color: var(--soft); display: grid; justify-items: center; align-content: center; gap: 2px; border-radius: 12px; }
+nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav [aria-current] { color: var(--action); }
+nav #add { justify-self: center; width: 56px; height: 52px; background: var(--action); color: var(--on-action); border-radius: 16px; }
+nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
+#toast { position: fixed; z-index: 5; left: 16px; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); margin: 0 auto; max-width: 488px; background: var(--ink); color: var(--bg); border-radius: 12px; padding: 6px 16px; min-height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
+#toast button { background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; min-height: 44px; padding: 0 6px; }
+@media (max-width: 359px) { .bhead .row { flex-wrap: wrap; row-gap: 0; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<script>
+// Set the colours before the page is drawn, so dark mode does not flash white.
+(function () {
+  var t = "auto";
+  try { t = localStorage.getItem("my-money-theme") || "auto"; } catch (e) {}
+  var dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+})();
+</script>
+</head>
+<body>
+<header>
+  <h1 class="sr" id="appName">My Money</h1>
+  <div id="monthBar">
+    <div class="month">
+      <button id="prev" type="button" aria-label="Previous month">‹</button>
+      <select id="month" aria-label="Month"></select>
+      <button id="next" type="button" aria-label="Next month">›</button>
+    </div>
+    <p class="soft" id="range"></p>
+    <button class="link" id="goNow" type="button" hidden>Back to this month</button>
+  </div>
+  <h1 id="title" hidden></h1>
+</header>
+
+<main>
+  <section class="tab" id="home">
+    <div class="card" id="install" hidden>
+      <h2>Add this app to your Home Screen first</h2>
+      <p class="soft">Open your browser's Share button or menu and tap “Add to Home Screen”. Then use the app from there. On iPhone, it keeps its own data.</p>
+      <button class="link" id="installClose" type="button">Hide</button>
+    </div>
+    <div class="card setup" id="setup" hidden>
+      <h2 id="setupT"></h2>
+      <p class="soft">The app shares it between your budgets.</p>
+      <button class="btn main wide" id="setupGo" type="button">Enter salary</button>
+    </div>
+    <div class="hero" id="hero">
+      <h2>Daily usage left</h2>
+      <p class="big num" id="dailyLeft"></p>
+      <span class="bar" aria-hidden="true"><i id="dailyBar"></i></span>
+      <p id="perDay"></p>
+    </div>
+    <div class="stack" id="alerts" style="margin:0" hidden></div>
+    <div class="card">
+      <div class="row"><h2>Spending</h2><span class="num" id="monthTotal"></span></div>
+      <div id="history"></div>
+      <button class="link" id="showAll" type="button" hidden></button>
+    </div>
+  </section>
+
+  <section class="tab" id="budget" hidden>
+    <div class="card">
+      <label class="label" for="salary">Salary</label>
+      <div class="money bigmoney"><span>RM</span><input id="salary" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+      <div class="split" id="split" aria-hidden="true"></div>
+      <p id="assign" role="status"></p>
+      <div class="acts">
+        <button class="link" id="shareOpen" type="button">Change percentages</button>
+        <button class="link" id="reshare" type="button" hidden>Use automatic</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Must have</h2>
+      <p class="soft" id="copied" hidden></p>
+      <div id="budgets"></div>
+    </div>
+    <div class="card">
+      <div class="row"><h2>Monthly bills</h2><button class="link" id="billAdd" type="button">Add bill</button></div>
+      <p class="soft" id="billInfo">Added to Monthly payment on their day, every month.</p>
+      <div id="bills"></div>
+      <div class="chips" id="billChips"></div>
+    </div>
+    <div class="card" id="checkCard" hidden>
+      <h2>Quick check</h2>
+      <div id="checks"></div>
+      <p class="soft">A general guide from the Malaysian Financial Planning Council, not a rule.</p>
+    </div>
+  </section>
+
+  <section class="tab" id="goalTab" hidden>
+    <div class="card empty" id="goalEmpty">
+      <h2>Save for something big</h2>
+      <p class="soft">Put a little aside each month for a trip, then pay with that money.</p>
+      <button class="btn main" id="goalFirst" type="button">Add a goal</button>
+    </div>
+    <div class="goals" id="goals"></div>
+    <button class="btn wide" id="goalAdd" type="button">Add a goal</button>
+    <button class="link" id="goalSafe" type="button">Start an emergency fund</button>
+  </section>
+
+  <section class="tab" id="settings" hidden>
+    <div class="card">
+      <h2>Backup</h2>
+      <div class="stack">
+        <p class="soft">Your data is only on this phone. Keep a backup file in Google Drive or iCloud.</p>
+        <p id="lastBackup"></p>
+        <div class="two">
+          <button class="btn main" id="backup" type="button">Back up</button>
+          <button class="btn" id="restore" type="button">Restore</button>
+        </div>
+        <input id="file" type="file" hidden aria-label="Choose a backup file">
+      </div>
+    </div>
+    <div class="card">
+      <label for="payday"><h2>Payday</h2></label>
+      <div class="stack">
+        <p class="soft">Your month starts on this day.</p>
+        <select id="payday"></select>
+      </div>
+    </div>
+    <div class="card">
+      <label for="theme"><h2>Appearance</h2></label>
+      <div class="stack">
+        <select id="theme">
+          <option value="auto">Same as my phone</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="addDlg" aria-labelledby="addT">
+  <form id="form" novalidate>
+    <div class="row"><h2 id="addT" tabindex="-1" autofocus>Add spending</h2><button class="link" type="button" data-close>Cancel</button></div>
+    <div class="chips" id="chips"></div>
+    <div class="field">
+      <label for="amount">Amount</label>
+      <div class="money bigmoney"><span>RM</span><input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="amountErr"></div>
+      <p class="err" id="amountErr" hidden>Enter an amount, like 8.50.</p>
+    </div>
+    <div class="field" id="whatField">
+      <label for="what">What did you buy?</label>
+      <input id="what" type="text" maxlength="60" autocomplete="off" placeholder="Nasi lemak" aria-describedby="whatErr">
+      <p class="err" id="whatErr" hidden>Type what you bought.</p>
+    </div>
+    <fieldset id="pickField">
+      <legend>Budget</legend>
+      <div class="pick" id="pick"></div>
+    </fieldset>
+    <div class="field">
+      <label for="date">Date</label>
+      <input id="date" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="dateErr">
+      <p class="err" id="dateErr" hidden>Choose a date.</p>
+      <p class="soft" id="addedAt" hidden></p>
+    </div>
+    <button class="btn main wide" id="addSave" type="submit">Add</button>
+    <button class="link badtext" id="addDelete" type="button">Delete</button>
+  </form>
+</dialog>
+
+<dialog id="shareDlg" aria-labelledby="shareT">
+  <form novalidate>
+    <h2 id="shareT" tabindex="-1" autofocus>Share my salary</h2>
+    <p class="soft">Saving gets whatever is left. Your monthly bills are always covered first.</p>
+    <div id="shareRows"></div>
+    <p id="shareSum" role="status"></p>
+    <div class="two"><button class="btn" type="button" data-close>Cancel</button><button class="btn main" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="goalDlg" aria-labelledby="goalT">
+  <form novalidate>
+    <h2 id="goalT" tabindex="-1" autofocus>Goal</h2>
+    <div class="field"><label for="gName">What is it for?</label><input id="gName" type="text" maxlength="40" autocomplete="off" placeholder="Mount Kinabalu trip"></div>
+    <div class="field"><label for="gTarget">How much will it cost?</label><div class="money"><span>RM</span><input id="gTarget" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
+    <div class="field"><label for="gStart">Already saved</label><div class="money"><span>RM</span><input id="gStart" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
+    <div class="field"><label for="gMonth">When do you need it?</label><select id="gMonth"></select></div>
+    <div class="field"><label for="gFrom">Take it from</label><select id="gFrom"><option value="fun">Fun money</option><option value="saving">Saving</option></select></div>
+    <label class="tick" id="gAutoRow"><input id="gAuto" type="checkbox"> Put money aside automatically every month</label>
+    <p class="err" id="gErr" hidden></p>
+    <div class="two"><button class="btn" type="button" data-close>Cancel</button><button class="btn main" type="submit">Save</button></div>
+    <button class="link badtext" id="gRemove" type="button">Remove this goal</button>
+  </form>
+</dialog>
+
+<dialog id="payDlg" aria-labelledby="payT">
+  <form novalidate>
+    <h2 id="payT" tabindex="-1" autofocus>Put money aside</h2>
+    <div class="field"><label for="pAmount">Amount</label><div class="money"><span>RM</span><input id="pAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
+    <p class="err" id="pErr" hidden>Enter an amount, like 100.</p>
+    <div class="two"><button class="btn" type="button" data-close>Cancel</button><button class="btn main" type="submit">Put aside</button></div>
+  </form>
+</dialog>
+
+<dialog id="billDlg" aria-labelledby="billT">
+  <form novalidate>
+    <h2 id="billT" tabindex="-1" autofocus>Bill</h2>
+    <div class="field"><label for="bName">Name</label><input id="bName" type="text" maxlength="40" autocomplete="off" placeholder="Rent"></div>
+    <div class="field"><label for="bAmount">Amount each month</label><div class="money"><span>RM</span><input id="bAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
+    <div class="field"><label for="bDay">Day of the month</label><select id="bDay"></select></div>
+    <div class="field"><label for="bTimes">How many payments?</label><select id="bTimes"></select><p class="soft" id="bEnd"></p></div>
+    <div class="field" id="bStartField"><label for="bStart">First payment</label><select id="bStart"></select></div>
+    <p class="err" id="bErr" hidden>Enter a name and an amount.</p>
+    <div class="two"><button class="btn" type="button" data-close>Cancel</button><button class="btn main" type="submit">Save</button></div>
+    <button class="link badtext" id="bRemove" type="button">Remove this bill</button>
+  </form>
+</dialog>
+
+<nav aria-label="Main">
+  <div>
+    <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button type="button" data-tab="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/></svg>Budget</button>
+    <button type="button" id="add" aria-label="Add spending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" data-tab="goalTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></svg>Goals</button>
+    <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg>Settings</button>
+  </div>
+</nav>
+<div id="toast" role="status" hidden><span></span><button type="button" hidden>Undo</button></div>
+
+<script>
+"use strict";
+
+/* ---------- Settings you can change ---------- */
+const BUDGETS = [
+  { id: "payment", name: "Monthly payment" },
+  { id: "saving",  name: "Saving" },
+  { id: "fun",     name: "Fun money" },
+  { id: "daily",   name: "Daily usage" }
+];
+const QUICK = ["Breakfast", "Lunch", "Dinner", "Drinks", "Groceries", "Petrol"];
+const BILLS = ["Rental", "Claude subscription", "Spotify", "Phone bill", "Haircut", "PayLater"];
+
+/* ---------- Small helpers ---------- */
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const two = n => String(n).padStart(2, "0");
+const dayKey = d => d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+const today = () => dayKey(new Date());
+const daysIn = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
+const shift = (m, by) => dayKey(new Date(+m.slice(0, 4), +m.slice(5) - 1 + by, 1)).slice(0, 7);
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const monthName = m => MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4);
+const WEEK = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const asDate = k => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8));
+const shortDay = k => { const d = asDate(k); return WEEK[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3); };
+// "1:15 PM", from the moment an item was added.
+const clock = d => (d.getHours() % 12 || 12) + ":" + two(d.getMinutes()) + (d.getHours() < 12 ? " AM" : " PM");
+const realDate = k => /^20\d\d-\d\d-\d\d$/.test(k) && dayKey(asDate(k)) === k;
+
+// Money is kept as whole sen (RM 8.50 = 850), so totals are always exact.
+const MAX = 99999999999;
+const plain = sen => {
+  const a = Math.abs(sen);
+  return String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+$)/g, ",") + "." + two(a % 100);
+};
+const rm = sen => (sen < 0 ? "−" : "") + "RM " + plain(sen);
+function readMoney(text) {
+  let t = text.replace(/rm|\s/gi, "");
+  if (/^\d+,\d{1,2}$/.test(t)) t = t.replace(",", ".");
+  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(t)) t = t.replace(/,/g, "");
+  if (!/^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(t)) return null;
+  const [r, s = ""] = t.split(".");
+  const sen = Number(r || 0) * 100 + Number(s.padEnd(2, "0"));
+  return sen <= MAX ? sen : null;
+}
+
+/* ---------- Saving on the phone ---------- */
+const KEY = "my-money-v1";
+// How a salary is shared, in percent. You can change this inside the app.
+const SPLIT = { payment: 40, saving: 20, fun: 10, daily: 30 };
+// The day your month starts. You can change it in Settings.
+const PAYDAY = 25;
+const fresh = () => ({ version: 1, payday: PAYDAY, split: { ...SPLIT }, months: {}, spending: [], goals: [], bills: [] });
+const goodSen = n => Number.isSafeInteger(n) && n >= 0 && n <= MAX;
+const goodMonth = m => typeof m === "string" && /^20\d\d-(0[1-9]|1[0-2])$/.test(m);
+const goodSplit = p => !!p && BUDGETS.every(b => Number.isInteger(p[b.id]) && p[b.id] >= 0) && BUDGETS.reduce((t, b) => t + p[b.id], 0) === 100;
+
+// Checks data from storage or a backup file. Returns null if it is not ours.
+function clean(d) {
+  if (!d || typeof d !== "object" || d.version !== 1 || !d.months || typeof d.months !== "object" || !Array.isArray(d.spending)) return null;
+  const out = fresh();
+  out.payday = Number.isInteger(d.payday) && d.payday >= 1 && d.payday <= 28 ? d.payday : 1;
+  if (goodSplit(d.split)) for (const { id } of BUDGETS) out.split[id] = d.split[id];
+  for (const [m, v] of Object.entries(d.months)) {
+    if (!goodMonth(m) || !v || typeof v !== "object") return null;
+    const b = {};
+    for (const { id } of BUDGETS) b[id] = goodSen(v.budgets && v.budgets[id]) ? v.budgets[id] : 0;
+    out.months[m] = { salary: goodSen(v.salary) ? v.salary : 0, budgets: b, auto: v.auto === true };
+    if (goodMonth(v.copied)) out.months[m].copied = v.copied;
+    if (out.months[m].salary) b.saving = Math.max(0, out.months[m].salary - b.payment - b.fun - b.daily);
+  }
+  for (const g of Array.isArray(d.goals) ? d.goals : []) {
+    if (!g || !g.id || !goodSen(g.target)) return null;
+    out.goals.push({ id: String(g.id), name: String(g.name || "Goal").slice(0, 40), target: g.target, start: goodSen(g.start) ? g.start : 0,
+      month: goodMonth(g.month) ? g.month : "", from: g.from === "saving" ? "saving" : "fun", hidden: g.hidden === true,
+      auto: g.auto === true, autoDone: goodMonth(g.autoDone) ? g.autoDone : "" });
+  }
+  for (const b of Array.isArray(d.bills) ? d.bills : []) {
+    if (!b || !b.id || !goodSen(b.sen) || !goodMonth(b.next) || !(b.day >= 1 && b.day <= 31)) return null;
+    out.bills.push({ id: String(b.id), name: String(b.name || "Bill").slice(0, 40), sen: b.sen, day: Math.floor(b.day), next: b.next,
+      start: goodMonth(b.start) ? b.start : b.next, times: Number.isInteger(b.times) && b.times > 0 && b.times <= 120 ? b.times : 0 });
+  }
+  const ids = new Set();
+  for (const s of d.spending) {
+    if (!s || !realDate(String(s.date)) || !goodSen(s.sen)) return null;
+    const goal = out.goals.some(g => g.id === s.goal) ? s.goal : "";
+    if (!BUDGETS.some(b => b.id === s.budget) && !(s.budget === "goal" && goal)) return null;
+    let id = String(s.id || newId());
+    if (ids.has(id)) id = newId();
+    ids.add(id);
+    const x = { id, what: String(s.what || "Spending").slice(0, 60), sen: s.sen, budget: s.budget, date: s.date, at: Number(s.at) || 0 };
+    if (goal) x.goal = goal;
+    if (s.bill) x.bill = true;
+    out.spending.push(x);
+  }
+  return out;
+}
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+
+function getItem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function setItem(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+let loadProblem = false;
+function load() {
+  const raw = getItem(KEY);
+  if (!raw) return fresh();
+  let d = null;
+  try { d = clean(JSON.parse(raw)); } catch (e) {}
+  if (d) return d;
+  setItem(KEY + "-damaged", raw);   // never throw away data we could not read
+  loadProblem = true;
+  return fresh();
+}
+function save() {
+  if (!setItem(KEY, JSON.stringify(state)))
+    toast("Could not save. Your phone may be full, or you are in private browsing.");
+}
+
+let state = load();
+
+/* ---------- Your month ---------- */
+// With payday on the 25th, "January 2027" runs from 25 December to 24 January.
+const periodOf = d => state.payday > 1 && +d.slice(8) >= state.payday ? shift(d.slice(0, 7), 1) : d.slice(0, 7);
+const dateIn = (m, day) => {
+  const c = state.payday > 1 && day >= state.payday ? shift(m, -1) : m;
+  return c + "-" + two(Math.min(day, daysIn(c)));
+};
+const firstDay = m => dateIn(m, state.payday);
+const lastDay = m => { const d = asDate(firstDay(shift(m, 1))); d.setDate(d.getDate() - 1); return dayKey(d); };
+const daysBetween = (a, b) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8))) / 864e5);
+const nowMonth = () => periodOf(today());
+const dayMonth = k => shortDay(k).slice(5);   // "25 Dec"
+
+let month = nowMonth();
+let seenToday = today();
+let showAll = false;
+
+/* ---------- Months ---------- */
+// A new month shows the budgets of the latest month before it.
+function getMonth(m) {
+  if (state.months[m]) return state.months[m];
+  const from = Object.keys(state.months).filter(k => k < m).sort().pop();
+  const budgets = {};
+  for (const { id } of BUDGETS) budgets[id] = from ? state.months[from].budgets[id] : 0;
+  return { salary: 0, budgets, auto: from ? state.months[from].auto : true, copied: from };
+}
+// Called before any change, so the month keeps its own copy.
+function ownMonth(m) {
+  if (!state.months[m]) state.months[m] = { ...getMonth(m) };
+  return state.months[m];
+}
+const inMonth = m => state.spending.filter(s => periodOf(s.date) === m);
+const sum = list => list.reduce((t, s) => t + s.sen, 0);
+// Money paid from a goal was already counted when it was put aside.
+const counted = list => sum(list.filter(s => s.budget !== "goal"));
+
+/* ---------- Sharing the salary ---------- */
+// A bill with "times" stops after that many payments, like PayLater. 0 means no end.
+const billEnd = b => b.times ? shift(b.start, b.times - 1) : "9999-12";
+const billDone = b => b.next > billEnd(b);
+const billIn = (b, m) => m >= b.start && m <= billEnd(b);
+const monthsFrom = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5) - +a.slice(5));
+// Bills are covered first. The rest is shared by percent, in whole ringgit.
+function share(salary, split, m) {
+  const bills = sum(state.bills.filter(b => billIn(b, m)));
+  const out = { payment: Math.max(bills, Math.min(salary, Math.round(salary * split.payment / 10000) * 100)) };
+  const rest = Math.max(0, salary - out.payment);
+  const three = ["saving", "fun", "daily"], parts = three.reduce((t, id) => t + split[id], 0);
+  for (const id of three) out[id] = parts ? Math.floor(rest * split[id] / parts / 100) * 100 : 0;
+  out.saving = rest - out.fun - out.daily;
+  return out;
+}
+// Saving is always what is left of the salary after the other three budgets.
+const others = m => m.budgets.payment + m.budgets.fun + m.budgets.daily;
+function autoShare(m, key) {
+  if (m.auto) m.budgets = share(m.salary, state.split, key);
+  m.budgets.saving = Math.max(0, m.salary - others(m));
+}
+// After a bill changes, update this month and later ones.
+function shareAgain() {
+  for (const [m, v] of Object.entries(state.months)) if (m >= nowMonth() && v.salary && v.auto) autoShare(v, m);
+}
+
+/* ---------- Automatic bills ---------- */
+const billDate = (b, m) => dateIn(m, b.day);
+function runBills() {
+  let added = 0;
+  for (const b of state.bills) {
+    while (!billDone(b) && billDate(b, b.next) <= today()) {
+      ownMonth(b.next);
+      state.spending.push({ id: newId(), what: b.name, sen: b.sen, budget: "payment", date: billDate(b, b.next), at: Date.now(), bill: true });
+      b.next = shift(b.next, 1);
+      added++;
+    }
+  }
+  if (added) save();
+  runGoals();
+  return added;
+}
+// Puts goal money aside once a month, after the salary is in and if the budget has enough.
+function runGoals() {
+  const now = nowMonth(), m = state.months[now], done = [];
+  if (!m || !m.salary) return done;
+  for (const g of state.goals) {
+    if (!g.auto || g.hidden || g.autoDone === now) continue;
+    const { due } = goalInfo(g), left = m.budgets[g.from] - sum(inMonth(now).filter(s => s.budget === g.from));
+    if (!due || due > left) continue;
+    state.spending.push({ id: newId(), what: g.name, sen: due, budget: g.from, date: today(), at: Date.now(), goal: g.id });
+    g.autoDone = now;
+    done.push(`Put aside ${rm(due)} for ${g.name}.`);
+  }
+  if (done.length) save();
+  return done;
+}
+
+/* ---------- Goals ---------- */
+function goalInfo(g) {
+  const now = nowMonth(), mine = state.spending.filter(s => s.goal === g.id);
+  const put = mine.filter(s => s.budget !== "goal");
+  const saved = g.start + sum(put), spent = sum(mine) - sum(put);
+  const thisMonth = sum(put.filter(s => periodOf(s.date) === now));
+  const toGo = Math.max(0, g.target - saved);
+  let each = 0, due = 0;
+  if (g.month && g.month >= now && toGo) {
+    // Finish saving in the month before you need it.
+    const months = Math.max(1, (+g.month.slice(0, 4) - +now.slice(0, 4)) * 12 + (+g.month.slice(5) - +now.slice(5)));
+    each = Math.ceil((toGo + thisMonth) / months / 100) * 100;
+    due = Math.min(toGo, Math.max(0, each - thisMonth));
+  }
+  return { saved, spent, left: saved - spent, toGo, each, due, late: !!g.month && g.month < now && toGo > 0 };
+}
+
+/* ---------- Drawing the screen ---------- */
+const short = sen => rm(sen).replace(/\.00$/, "");   // RM 1,200 instead of RM 1,200.00
+const rows = {};
+for (const b of BUDGETS) {
+  const box = el("div", "budget"), head = el("button", "bhead"), top = el("span", "row");
+  const name = el("b"), dot = el("span", "dot"), left = el("span", "left num"), bar = el("span", "bar"), fill = el("i");
+  head.type = "button";
+  head.setAttribute("aria-expanded", "false");
+  dot.style.background = `var(--${b.id})`;
+  name.append(dot, b.name);
+  bar.append(fill);
+  top.append(name, left);
+  head.append(top, bar);
+  const edit = el("div", "bedit"), low = el("div", "row"), used = el("span", "soft num"), hint = el("div", "soft");
+  const money = el("div", "money"), input = el("input");
+  Object.assign(input, { type: "text", inputMode: "decimal", autocomplete: "off", placeholder: "0.00" });
+  input.setAttribute("aria-label", b.name + " budget");
+  money.append(el("span", "", "RM"), input);
+  low.append(used, money);
+  low.hidden = b.id === "saving";   // worked out by the app, not typed
+  edit.append(low, hint);
+  edit.hidden = true;
+  head.onclick = () => { edit.hidden = !edit.hidden; head.setAttribute("aria-expanded", String(!edit.hidden)); };
+  box.append(head, edit);
+  $("budgets").append(box);
+  rows[b.id] = { left, fill, used, input, hint };
+}
+
+const budgetName = id => BUDGETS.find(b => b.id === id).name;
+const goalOf = id => state.goals.find(g => g.id === id);
+const pickValue = () => { const r = document.querySelector("input[name=budget]:checked"); return r ? r.value : "daily"; };
+function setPick(v) { for (const r of document.querySelectorAll("input[name=budget]")) r.checked = r.value === v; }
+function drawPick(chosen) {
+  const list = BUDGETS.map(b => [b.id, b.name]);
+  for (const g of state.goals) if ("goal:" + g.id === chosen || (!g.hidden && goalInfo(g).left > 0)) list.push(["goal:" + g.id, g.name]);
+  $("pick").replaceChildren(...list.map(([value, name]) => {
+    const lab = el("label"), radio = el("input");
+    Object.assign(radio, { type: "radio", name: "budget", value });
+    lab.append(radio, el("span", "", name));
+    return lab;
+  }));
+  setPick(chosen);
+}
+
+// Your usual items, most used first, then a few common names.
+function drawChips() {
+  const since = new Date(); since.setDate(since.getDate() - 90);
+  const from = dayKey(since), seen = new Map();
+  for (const s of state.spending) {
+    if (s.bill || s.goal || s.date < from) continue;
+    const k = [s.what.toLowerCase(), s.sen, s.budget].join("|"), o = seen.get(k) || { ...s, times: 0 };
+    o.times++; o.at = Math.max(o.at, s.at);
+    seen.set(k, o);
+  }
+  const usual = [...seen.values()].sort((a, b) => b.times - a.times || b.at - a.at).slice(0, 4);
+  const names = QUICK.filter(q => !usual.some(u => u.what.toLowerCase() === q.toLowerCase())).slice(0, 4 - usual.length);
+  const chip = (label, fill) => button(label, "", () => { fill(); for (const id of ["what", "amount"]) if ($(id).value) $(id + "Err").hidden = true; });
+  $("chips").replaceChildren(
+    ...usual.map(u => chip((u.what.length > 20 ? u.what.slice(0, 19) + "…" : u.what) + " " + plain(u.sen), () => { $("what").value = u.what; $("amount").value = plain(u.sen); setPick(u.budget); })),
+    ...names.map(q => chip(q, () => { $("what").value = q; })));
+}
+
+function showValue(input, sen) {
+  if (document.activeElement !== input) input.value = sen ? plain(sen) : "";
+}
+function drawSplit(budgets, salary) {
+  const whole = Math.max(BUDGETS.reduce((t, b) => t + budgets[b.id], 0), salary);
+  $("split").replaceChildren(...BUDGETS.filter(b => budgets[b.id]).map(b => {
+    const i = el("i");
+    i.style.cssText = `width:${budgets[b.id] / whole * 100}%;background:var(--${b.id})`;
+    return i;
+  }));
+}
+
+function render() {
+  const now = today(), thisMonth = nowMonth();
+  const data = getMonth(month), list = inMonth(month);
+
+  // Month list
+  const known = [...Object.keys(state.months), ...state.spending.map(s => periodOf(s.date)), month].sort();
+  let a = shift(thisMonth, -12), z = shift(thisMonth, 12);
+  if (known[0] < a) a = known[0];
+  if (known[known.length - 1] > z) z = known[known.length - 1];
+  const options = [];
+  for (let m = a; m <= z; m = shift(m, 1)) options.push(new Option(monthName(m), m, false, m === month));
+  $("month").replaceChildren(...options);
+  $("goNow").hidden = month === thisMonth;
+  $("range").hidden = state.payday === 1;
+  $("range").textContent = `${dayMonth(firstDay(month))} to ${dayMonth(lastDay(month))}`;
+  $("prev").disabled = month <= "2000-01";
+  $("next").disabled = month >= "2099-12";
+
+  // Salary
+  showValue($("salary"), data.salary);
+  drawSplit(data.budgets, data.salary);
+  $("setup").hidden = !!data.salary || month < thisMonth;
+  $("setupT").textContent = "Enter your salary for " + monthName(month);
+  const planned = BUDGETS.reduce((t, b) => t + data.budgets[b.id], 0);
+  const msg = $("assign"), over = planned - data.salary;
+  msg.className = data.salary && over > 0 ? "note bad" : "soft";
+  msg.textContent = !data.salary ? "Enter your salary and the app shares it for you."
+    : over <= 0 ? (data.auto ? "Shared automatically." : "Your own amounts. The rest goes to Saving.")
+    : data.auto ? "Your monthly bills are " + short(over) + " more than your salary."
+    : "Your budgets are " + short(over) + " more than your salary. Lower one of them.";
+  $("reshare").hidden = data.auto;
+
+  // Budgets
+  $("copied").hidden = !data.copied || !!data.salary;
+  if (data.copied) $("copied").textContent = "Copied from " + monthName(data.copied) + ".";
+  const alerts = [];
+  for (const b of BUDGETS) {
+    const r = rows[b.id], budget = data.budgets[b.id];
+    const spent = sum(list.filter(s => s.budget === b.id)), left = budget - spent;
+    const isSaving = b.id === "saving", isOver = left < 0 && !isSaving;
+    // Warn at 80% for the budgets you can still control.
+    const near = !isOver && budget > 0 && spent >= budget * .8 && (b.id === "fun" || b.id === "daily");
+    showValue(r.input, budget);
+    r.used.textContent = short(spent) + " used of";
+    r.left.textContent = !budget && !spent ? "No budget yet"
+      : left >= 0 ? (near ? "Only " : "") + short(left) + (isSaving ? " to save" : " left")
+      : short(-left) + (isSaving ? " extra" : " over");
+    r.left.classList.toggle("badtext", isOver);
+    r.left.classList.toggle("warntext", near);
+    const width = (budget ? Math.min(100, spent / budget * 100) : spent ? 100 : 0) + "%";
+    const colour = isOver ? "var(--bad)" : near ? "var(--warn)" : `var(--${b.id})`;
+    r.fill.style.width = width;
+    r.fill.style.background = colour;
+    if (b.id === "daily") { $("dailyBar").style.width = width; $("dailyBar").style.background = colour; }
+    else if (isOver || near) alerts.push([`${b.name}: ${r.left.textContent}`, isOver]);
+
+    if (isSaving) {
+      const line = (n, v) => { const p = el("div", "sum"); p.append(el("span", "", n), el("span", "num", v)); return p; };
+      r.hint.replaceChildren(...(data.salary ? [
+        line("Salary", short(data.salary)),
+        ...["payment", "fun", "daily"].map(id => line(budgetName(id), "− " + short(data.budgets[id]))),
+        line("Saving", short(budget))] : ["Enter your salary and the app works this out."]));
+    } else {
+      const coming = b.id === "payment" ? sum(state.bills.filter(x => x.next === month && !billDone(x))) : 0;
+      r.hint.textContent = coming ? short(coming) + " of bills still to come this month." : "";
+    }
+  }
+  $("alerts").replaceChildren(...alerts.map(([t, bad]) => button(t, "note" + (bad ? " bad" : ""), () => openTab("budget"))));
+  $("alerts").hidden = !alerts.length;
+
+  // Daily usage
+  const spentDaily = sum(list.filter(s => s.budget === "daily")), dailyLeft = data.budgets.daily - spentDaily;
+  $("hero").hidden = !data.budgets.daily && !spentDaily;
+  $("dailyLeft").textContent = short(dailyLeft);
+  $("dailyLeft").classList.toggle("badtext", dailyLeft < 0);
+  const days = month < thisMonth ? 0 : daysBetween(month === thisMonth ? now : firstDay(month), lastDay(month)) + 1;
+  const per = $("perDay");
+  if (!days) per.textContent = "This month has ended.";
+  else if (dailyLeft < 0) per.textContent = "Over your Daily usage budget.";
+  else if (dailyLeft === 0) per.textContent = "Nothing left for the rest of the month.";
+  else {
+    const each = Math.floor(dailyLeft / days);
+    per.replaceChildren(el("strong", "num", "About " + short(each >= 1000 ? Math.floor(each / 100) * 100 : each) + " a day"),
+      month !== thisMonth ? ` for ${days} days` : days === 1 ? " for today, the last day" : ` for ${days} days, until ${dayMonth(lastDay(month))}`);
+  }
+
+  $("payday").value = state.payday;
+  drawCheck(data);
+  drawGoals();
+  drawBills();
+  drawHistory(list, now);
+
+  // Backup reminder: 30 days after the last backup, or after the first item.
+  const last = Number(getItem("my-money-backup")) || 0, note = $("lastBackup");
+  const first = state.spending.reduce((t, s) => Math.min(t, s.at || t), Date.now());
+  const old = state.spending.length > 0 && Date.now() - (last || first) > 30 * 864e5;
+  if (old) { $("alerts").append(button("Time to back up your data", "note", () => openTab("settings"))); $("alerts").hidden = false; }
+  note.className = old ? "note" : "soft";
+  note.textContent = (last ? "Last backup: " + shortDay(dayKey(new Date(last))) + " " + new Date(last).getFullYear() + "." : "No backup yet.")
+    + (old ? " Now is a good time to make one." : "");
+}
+
+function button(text, cls, run) {
+  const b = el("button", cls, text);
+  b.type = "button";
+  b.onclick = run;
+  return b;
+}
+// A line in a list that opens something when tapped.
+function lineButton(title, sub, value, run) {
+  const b = button("", "item", run), text = el("span");
+  text.append(el("b", "", title), el("span", "soft", sub));
+  b.append(text, value);
+  return b;
+}
+
+// Saving at least 10% of income, and loans (not a home loan) at most 15%.
+function drawCheck(data) {
+  $("checkCard").hidden = !data.salary;
+  if (!data.salary) return;
+  const debt = sum(state.bills.filter(b => b.times && billIn(b, month)));
+  const pct = v => Math.round(v / data.salary * 1000) / 10;
+  const line = (name, value, guide, good, bad) => {
+    const row = el("div", "check"), text = el("div");
+    text.append(el("b", "", name), el("span", "soft", guide));
+    row.append(text, el("span", good ? "oktext" : "warntext", value + "%, " + (good ? "good" : bad)));
+    return row;
+  };
+  const saving = pct(data.budgets.saving), owed = pct(debt);
+  $("checks").replaceChildren(
+    line("Saving", saving, "Guide: 10% of salary or more", saving >= 10, "low"),
+    line("PayLater and loans", owed, "Guide: 15% of salary or less", owed <= 15, "high"));
+}
+
+function drawGoals() {
+  const nowBudgets = getMonth(nowMonth()).budgets, live = state.goals.filter(g => !g.hidden);
+  $("goalEmpty").hidden = live.length > 0;
+  $("goalAdd").hidden = !live.length;
+  $("goalSafe").hidden = live.some(g => g.name === "Emergency fund");
+  $("goals").replaceChildren(...live.map(g => {
+    const i = goalInfo(g), box = el("div", "card goal"), top = el("div", "row"), bar = el("span", "bar"), fill = el("i");
+    const e = button("Edit", "link", () => openGoal(g.id));
+    e.setAttribute("aria-label", "Edit " + g.name);
+    top.append(el("h2", "", g.name), e);
+    fill.style.cssText = `width:${g.target ? Math.min(100, i.saved / g.target * 100) : 0}%;background:var(--goal)`;
+    bar.append(fill);
+    const line = el("p");
+    line.append(el("strong", "num", short(i.saved)), ` saved of ${short(g.target)}`);
+    box.append(top, bar, line);
+    if (i.spent) box.append(el("p", i.left < 0 ? "badtext" : "soft", i.left < 0 ? `You spent ${short(-i.left)} more than you saved.` : `${short(i.spent)} spent, ${short(i.left)} left to use.`));
+    if (!i.toGo) box.append(el("p", "soft", "Ready. When you pay, choose this goal as the budget."));
+    else if (i.late) box.append(el("p", "warntext", "The date has passed. Edit the goal to choose a new month."));
+    else if (i.each) {
+      box.append(el("p", "soft", `${short(i.each)} a month until ${monthName(g.month)}` + (i.due ? "" : ". Done for this month.") + (g.auto ? (i.due ? ", automatic" : " Automatic.") : "")));
+      const have = nowBudgets[g.from];
+      if (have && i.each > have) box.append(el("p", "note", `More than your ${budgetName(g.from)} budget of ${short(have)}. Try a later month${g.from === "fun" ? " or take it from Saving" : ""}.`));
+    }
+    if (i.due) box.append(button("Put aside " + short(i.due), "btn main wide", () => putAside(g.id, i.due)));
+    if (i.toGo) {
+      const o = button(i.due ? "Other amount" : "Put money aside", i.due ? "link wide" : "btn wide", () => openPay(g.id));
+      box.append(o);
+    }
+    return box;
+  }));
+}
+
+function drawBills() {
+  const live = state.bills.filter(b => !billDone(b)), list = [...live].sort((a, b) => a.day - b.day);
+  $("bills").replaceChildren(...list.map(b =>
+    {
+    const togo = b.times - monthsFrom(b.start, b.next);
+    const ends = b.times ? `, ${togo} ${togo === 1 ? "payment" : "payments"} left (${short(togo * b.sen).replace(" ", "\u00a0")})` : "";
+    return lineButton(b.name, "Next on " + shortDay(billDate(b, b.next)).slice(5) + ends, el("span", "num go", short(b.sen)), () => openBill(b.id));
+  }));
+  $("billInfo").textContent = list.length ? short(sum(list)) + " a month, added on their day" : "Enter a bill once. The app adds it every month.";
+  const left = BILLS.filter(n => !live.some(b => b.name.toLowerCase() === n.toLowerCase()));
+  $("billChips").replaceChildren(...left.map(n => button("+ " + n, "", () => openBill(null, n))));
+  $("billChips").hidden = !left.length;
+}
+
+// When the item was added. Shows the day too if that was not the day you spent it.
+function addedTime(s) {
+  if (!s.at || s.bill) return "";
+  const at = new Date(s.at), day = dayKey(at);
+  return (day === s.date ? "" : "Added " + dayMonth(day) + ", ") + clock(at) + " · ";
+}
+function drawHistory(list, now) {
+  $("monthTotal").textContent = list.length ? rm(counted(list)) : "";
+  const box = $("history");
+  box.replaceChildren();
+  if (!list.length) {
+    const p = el("p", "soft", "Nothing yet. Tap + to add what you bought.");
+    p.style.marginTop = "6px";
+    box.append(p);
+  }
+  const byDay = {};
+  for (const s of list) (byDay[s.date] = byDay[s.date] || []).push(s);
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const dates = Object.keys(byDay).sort().reverse();
+  $("showAll").hidden = dates.length <= 7;
+  $("showAll").textContent = showAll ? "Show less" : `Show all ${dates.length} days`;
+  for (const d of showAll ? dates : dates.slice(0, 7)) {
+    const sec = el("div", "day"), head = el("div", "row");
+    head.append(el("h3", "", d === now ? "Today" : d === dayKey(y) ? "Yesterday" : shortDay(d)), el("span", "num", rm(counted(byDay[d]))));
+    sec.append(head);
+    for (const s of byDay[d].sort((p, q) => q.at - p.at)) {
+      const g = s.goal && goalOf(s.goal);
+      const sub = s.budget === "goal" ? `Paid from ${g.name} goal, not counted again`
+        : g ? "Put aside from " + budgetName(s.budget)
+        : budgetName(s.budget) + (s.bill ? ", automatic" : "");
+      sec.append(lineButton(s.what, addedTime(s) + sub, el("span", "num", rm(s.sen)), () => openAdd(s.id)));
+    }
+    box.append(sec);
+  }
+}
+
+/* ---------- Actions ---------- */
+let toastTimer;
+function toast(text, undo) {
+  const t = $("toast"), b = t.querySelector("button");
+  t.querySelector("span").textContent = text;
+  b.hidden = !undo;
+  b.onclick = () => { t.hidden = true; undo(); };
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, undo ? 7000 : 4000);
+}
+
+function defaultDate() {
+  const now = today();
+  if (month === nowMonth()) return now;
+  return month < nowMonth() ? lastDay(month) : firstDay(month);
+}
+function openMonth(m) {
+  month = m;
+  showAll = false;
+  render();
+}
+
+// Salary and budgets save while you type.
+function moneyField(input, set, get) {
+  input.addEventListener("input", () => {
+    const v = input.value.trim() === "" ? 0 : readMoney(input.value);
+    if (v === null) return;
+    set(ownMonth(month), v);
+    save();
+    render();
+  });
+  input.addEventListener("focus", () => setTimeout(() => { if (document.activeElement === input) input.select(); }, 0));
+  input.addEventListener("blur", () => {
+    if (input.value.trim() !== "" && readMoney(input.value) === null) toast("Use numbers only, like 1500 or 8.50.");
+    showValue(input, get(getMonth(month)));
+  });
+  input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
+}
+moneyField($("salary"), (m, v) => { m.salary = v; autoShare(m, month); }, m => m.salary);
+for (const { id } of BUDGETS) if (id !== "saving")
+  moneyField(rows[id].input, (m, v) => { m.budgets[id] = v; m.auto = false; if (m.salary) autoShare(m, month); }, m => m.budgets[id]);
+$("salary").addEventListener("blur", () => { const d = runGoals(); if (d.length) { render(); toast(d.join(" ")); } });
+$("reshare").onclick = () => { const m = ownMonth(month); m.auto = true; if (m.salary) autoShare(m, month); save(); render(); };
+
+$("prev").onclick = () => openMonth(shift(month, -1));
+$("next").onclick = () => openMonth(shift(month, 1));
+$("goNow").onclick = () => openMonth(nowMonth());
+$("month").onchange = e => openMonth(e.target.value);
+$("showAll").onclick = () => { showAll = !showAll; render(); };
+
+// The same form adds a new item or changes an old one.
+let editItem = null;
+function openAdd(id) {
+  const s = id ? state.spending.find(x => x.id === id) : null;
+  const aside = !!(s && s.goal && s.budget !== "goal");   // money put aside for a goal
+  editItem = id || null;
+  $("addT").textContent = !s ? "Add spending" : aside ? "Money put aside" : "Change spending";
+  $("addSave").textContent = s ? "Save" : "Add";
+  $("addDelete").hidden = !s;
+  $("chips").hidden = !!s;
+  $("whatField").hidden = $("pickField").hidden = aside;
+  $("what").value = s ? s.what : "";
+  $("amount").value = s ? plain(s.sen) : "";
+  $("date").value = s ? s.date : defaultDate();
+  const at = s && s.at ? new Date(s.at) : null;
+  $("addedAt").hidden = !at;
+  if (at) $("addedAt").textContent = `Added ${s.bill ? "automatically " : ""}on ${dayMonth(dayKey(at))} ${at.getFullYear()}, ${clock(at)}`;
+  for (const f of ["what", "amount", "date"]) { $(f + "Err").hidden = true; $(f).removeAttribute("aria-invalid"); }
+  drawChips();
+  drawPick(!s ? "daily" : s.budget === "goal" ? "goal:" + s.goal : s.budget);
+  $("addDlg").showModal();
+  $("addDlg").scrollTop = 0;
+}
+$("add").onclick = () => openAdd(null);
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const what = $("what").value.trim(), sen = readMoney($("amount").value), date = $("date").value;
+  const checks = [["amount", !sen], ["what", !what], ["date", !realDate(date)]];
+  for (const [id, wrong] of checks) {
+    $(id + "Err").hidden = !wrong;
+    $(id).setAttribute("aria-invalid", wrong);
+  }
+  const first = checks.find(c => c[1]);
+  if (first) { $(first[0]).focus(); return; }
+
+  const old = editItem && state.spending.find(s => s.id === editItem), pick = pickValue();
+  const item = old ? { ...old, what, sen, date } : { id: newId(), what, sen, date, at: Date.now() };
+  if (!(old && old.goal && old.budget !== "goal")) {
+    delete item.goal;
+    item.budget = pick;
+    if (pick.startsWith("goal:")) { item.budget = "goal"; item.goal = pick.slice(5); }
+  }
+  ownMonth(periodOf(date));
+  state.spending = state.spending.filter(s => s !== old).concat(item);
+  save();
+  $("addDlg").close();
+  openMonth(periodOf(date));   // show the month it was added to
+  openTab("home");
+  toast(old ? "Saved." : `Added ${what}, ${rm(sen)}.`, () => {
+    state.spending = state.spending.filter(s => s.id !== item.id).concat(old || []);
+    save(); render();
+  });
+};
+for (const id of ["what", "amount", "date"]) $(id).addEventListener("input", () => { $(id + "Err").hidden = true; $(id).removeAttribute("aria-invalid"); });
+$("addDelete").onclick = () => { $("addDlg").close(); remove(editItem); };
+
+function drop(id) { state.spending = state.spending.filter(s => s.id !== id); save(); render(); }
+function remove(id) {
+  const gone = state.spending.find(s => s.id === id);
+  if (!gone) return;
+  drop(id);
+  toast(`Deleted ${gone.what}.`, () => {
+    if (!state.spending.some(s => s.id === id)) state.spending.push(gone);
+    save(); render();
+  });
+}
+
+/* ---------- Pop-up forms ---------- */
+for (const d of document.querySelectorAll("dialog")) d.querySelector("[data-close]").onclick = () => d.close();
+function onSave(id, run) {
+  $(id).querySelector("form").onsubmit = e => { e.preventDefault(); if (run() !== false) $(id).close(); };
+}
+
+// Share by percent
+const pctIn = {};
+for (const b of BUDGETS) {
+  const row = el("div", "pct"), box = el("div", "money"), input = el("input"), amount = el("span", "soft num");
+  Object.assign(input, { type: "text", inputMode: "numeric", autocomplete: "off", maxLength: 3 });
+  input.setAttribute("aria-label", b.name + " percent");
+  box.append(input, el("span", "", "%"));
+  row.append(el("span", "", b.name), amount, box);
+  $("shareRows").append(row);
+  pctIn[b.id] = { input, amount };
+  input.oninput = previewShare;
+  input.readOnly = b.id === "saving";
+}
+function readSplit() {
+  const s = {};
+  for (const { id } of BUDGETS) { const t = pctIn[id].input.value.trim(); s[id] = t === "" ? 0 : /^\d+$/.test(t) ? +t : NaN; }
+  s.saving = 100 - s.payment - s.fun - s.daily;
+  return s;
+}
+function previewShare() {
+  const s = readSplit(), used = s.payment + s.fun + s.daily, ok = goodSplit(s);
+  const salary = getMonth(month).salary, r = ok && salary ? share(salary, s, month) : null;
+  pctIn.saving.input.value = ok ? s.saving : "–";
+  for (const { id } of BUDGETS) pctIn[id].amount.textContent = r ? rm(r[id]) : "";
+  $("shareSum").className = ok ? "soft" : "err";
+  $("shareSum").textContent = ok ? `Saving gets the rest: ${s.saving}%.` : Number.isNaN(used) ? "Use whole numbers only."
+    : `That is ${used}% without Saving. Take away ${used - 100}%.`;
+  return ok;
+}
+$("shareOpen").onclick = () => {
+  for (const { id } of BUDGETS) pctIn[id].input.value = state.split[id];
+  previewShare();
+  $("shareDlg").showModal();
+};
+onSave("shareDlg", () => {
+  if (!previewShare()) return false;
+  state.split = readSplit();
+  const m = ownMonth(month);
+  m.auto = true;
+  if (m.salary) autoShare(m, month);
+  save(); render();
+  toast("Saved. New months will use this too.");
+});
+
+// Goals
+let editing = null;
+function openGoal(id, ready) {
+  const g = id ? goalOf(id) : null, now = nowMonth();
+  editing = id;
+  $("goalT").textContent = g ? "Edit goal" : "New goal";
+  $("gName").value = g ? g.name : "";
+  $("gTarget").value = g ? plain(g.target) : "";
+  $("gStart").value = g && g.start ? plain(g.start) : "";
+  const months = [new Option("No date", "")];
+  for (let i = 1; i <= 60; i++) months.push(new Option(monthName(shift(now, i)), shift(now, i)));
+  if (g && g.month && !months.some(o => o.value === g.month)) months.splice(1, 0, new Option(monthName(g.month), g.month));
+  $("gMonth").replaceChildren(...months);
+  $("gMonth").value = g ? g.month : shift(now, 6);
+  $("gFrom").value = g ? g.from : "fun";
+  $("gAuto").checked = g ? g.auto : true;
+  if (ready) {
+    $("gName").value = ready.name;
+    $("gTarget").value = ready.target ? plain(ready.target) : "";
+    $("gMonth").value = shift(now, ready.months);
+    $("gFrom").value = "saving";
+  }
+  $("gAutoRow").hidden = !$("gMonth").value;
+  $("gErr").hidden = true;
+  $("gRemove").hidden = !g;
+  $("goalDlg").showModal();
+}
+$("goalAdd").onclick = () => openGoal(null);
+$("gMonth").onchange = () => { $("gAutoRow").hidden = !$("gMonth").value; };
+// 3 months of Monthly payment and Daily usage, using about half of Saving each month.
+$("goalSafe").onclick = () => {
+  const b = getMonth(nowMonth()).budgets, target = Math.ceil((b.payment + b.daily) * 3 / 10000) * 10000;
+  openGoal(null, { name: "Emergency fund", target, months: b.saving && target ? Math.min(60, Math.ceil(target / (b.saving / 2))) : 12 });
+};
+onSave("goalDlg", () => {
+  const name = $("gName").value.trim(), target = readMoney($("gTarget").value), start = $("gStart").value.trim() ? readMoney($("gStart").value) : 0;
+  const wrong = !name ? "Type what the goal is for." : !target ? "Enter the cost, like 1500." : start === null ? "Check the amount already saved." : "";
+  $("gErr").textContent = wrong;
+  $("gErr").hidden = !wrong;
+  if (wrong) return false;
+  const data = { name, target, start, month: $("gMonth").value, from: $("gFrom").value, auto: !!$("gMonth").value && $("gAuto").checked };
+  if (editing) Object.assign(goalOf(editing), data);
+  else state.goals.push({ id: newId(), ...data, hidden: false, autoDone: "" });
+  const done = runGoals();
+  save(); render();
+  toast(["Goal saved.", ...done].join(" "));
+});
+$("gRemove").onclick = () => {
+  const g = goalOf(editing);
+  g.hidden = true;
+  $("goalDlg").close();
+  save(); render();
+  toast(`Removed ${g.name}. Its history stays.`, () => { const x = goalOf(g.id); if (x) x.hidden = false; save(); render(); });
+};
+function putAside(id, sen) {
+  const g = goalOf(id), item = { id: newId(), what: g.name, sen, budget: g.from, date: today(), at: Date.now(), goal: id };
+  ownMonth(nowMonth());
+  state.spending.push(item);
+  save(); render();
+  toast(`Put aside ${rm(sen)} from ${budgetName(g.from)}.`, () => drop(item.id));
+}
+function openPay(id) {
+  editing = id;
+  $("payT").textContent = "Put aside for " + goalOf(id).name;
+  $("pAmount").value = "";
+  $("pErr").hidden = true;
+  $("payDlg").showModal();
+}
+onSave("payDlg", () => {
+  const sen = readMoney($("pAmount").value);
+  $("pErr").hidden = !!sen;
+  if (!sen) return false;
+  putAside(editing, sen);
+});
+
+// Bills
+for (let i = 1; i <= 31; i++) $("bDay").append(new Option(String(i), i));
+function openBill(id, name = "") {
+  const b = state.bills.find(x => x.id === id);
+  editing = id;
+  $("billT").textContent = b ? "Edit bill" : "New bill";
+  $("bName").value = b ? b.name : name;
+  $("bAmount").value = b ? plain(b.sen) : "";
+  $("bDay").value = b ? b.day : 1;
+  // Payments already made cannot be taken away from the count.
+  const paid = b ? monthsFrom(b.start, b.next) : 0, now = nowMonth();
+  const counts = [new Option("Every month, no end", 0)];
+  for (let i = Math.max(1, paid); i <= 60; i++) counts.push(new Option(i === 1 ? "1 payment" : i + " payments", i));
+  $("bTimes").replaceChildren(...counts);
+  $("bTimes").value = b ? b.times : name === "PayLater" ? 6 : 0;
+  startChoices(b && !paid ? b.start : now);
+  $("bStartField").hidden = paid > 0;
+  showEnd();
+  $("bErr").hidden = true;
+  $("bRemove").hidden = !b;
+  $("billDlg").showModal();
+}
+// First payment, shown as real dates.
+function startChoices(chosen) {
+  const now = nowMonth(), list = [0, 1, 2, 3].map(i => shift(now, i));
+  if (!list.includes(chosen)) list.push(chosen);
+  $("bStart").replaceChildren(...list.map(m => {
+    const d = dateIn(m, +$("bDay").value);
+    return new Option(`${dayMonth(d)} ${d.slice(0, 4)}${d < today() ? " (already paid)" : ""}`, m);
+  }));
+  $("bStart").value = chosen;
+}
+$("bDay").onchange = () => { startChoices($("bStart").value); showEnd(); };
+function showEnd() {
+  const n = +$("bTimes").value, b = state.bills.find(x => x.id === editing);
+  const start = $("bStartField").hidden ? b.start : $("bStart").value, sen = readMoney($("bAmount").value);
+  $("bEnd").textContent = n ? `Last payment on ${(d => dayMonth(d) + " " + d.slice(0, 4))(dateIn(shift(start, n - 1), +$("bDay").value))}` + (sen ? `, ${short(sen * n)} in total.` : ".") : "";
+}
+for (const id of ["bTimes", "bStart"]) $(id).onchange = showEnd;
+$("bAmount").addEventListener("input", showEnd);
+$("billAdd").onclick = () => openBill(null);
+onSave("billDlg", () => {
+  const name = $("bName").value.trim(), sen = readMoney($("bAmount").value), day = +$("bDay").value;
+  $("bErr").hidden = !!(name && sen);
+  if (!name || !sen) return false;
+  const old = state.bills.find(x => x.id === editing);
+  const times = +$("bTimes").value, start = $("bStart").value;
+  if (old) {
+    Object.assign(old, { name, sen, day, times });
+    if (!$("bStartField").hidden) old.start = old.next = start;
+  } else state.bills.push({ id: newId(), name, sen, day, times, start, next: start });
+  shareAgain();
+  const added = runBills();
+  save(); render();
+  toast(added ? `${name} saved, and added to this month.` : `${name} saved.`);
+});
+$("bRemove").onclick = () => {
+  const gone = state.bills.find(x => x.id === editing);
+  state.bills = state.bills.filter(x => x !== gone);
+  $("billDlg").close();
+  shareAgain(); save(); render();
+  toast(`Removed ${gone.name}. Past payments stay.`, () => { state.bills.push(gone); shareAgain(); save(); render(); });
+};
+
+/* ---------- Backup and restore ---------- */
+$("backup").onclick = async () => {
+  const name = `my-money-backup-${today()}.json`;
+  const text = JSON.stringify({ app: "my-money", saved: new Date().toISOString(), data: state }, null, 2);
+  const file = new File([text], name, { type: "application/json" });
+  let shared = false;
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); shared = true; }
+    catch (e) { if (e.name === "AbortError") { toast("Backup cancelled."); return; } }
+  }
+  if (!shared) {
+    const a = el("a");
+    a.href = URL.createObjectURL(file);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  setItem("my-money-backup", String(Date.now()));
+  render();
+  toast(shared ? "Backup shared. Check that the file was saved." : "Backup sent to your Downloads.");
+};
+$("restore").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  let data = null;
+  try {
+    const j = JSON.parse(await file.text());
+    if (j && j.app === "my-money") data = clean(j.data);
+  } catch (err) {}
+  if (!data) { toast("That is not a My Money backup file. Nothing was changed."); return; }
+  if (!confirm(`This backup has ${data.spending.length} spending items. It will replace the ${state.spending.length} items on this phone now. Continue?`)) return;
+  const before = state;
+  state = data; runBills(); save(); openMonth(month);
+  toast("Backup restored.", () => { state = before; save(); openMonth(month); });
+};
+
+/* ---------- Payday ---------- */
+for (let i = 1; i <= 28; i++) $("payday").append(new Option(i === 1 ? "Day 1 (normal month)" : "Day " + i, i));
+$("payday").onchange = () => {
+  // Bills keep their real dates when the month moves.
+  const dates = state.bills.map(b => [billDate(b, b.start), billDate(b, b.next)]);
+  state.payday = +$("payday").value;
+  state.bills.forEach((b, i) => { b.start = periodOf(dates[i][0]); b.next = periodOf(dates[i][1]); });
+  shareAgain(); save(); openMonth(nowMonth());
+  toast("Saved. Your month starts on day " + state.payday + ".");
+};
+
+/* ---------- Light and dark ---------- */
+const darkPhone = matchMedia("(prefers-color-scheme: dark)");
+function paint() {
+  const t = $("theme").value, dark = t === "dark" || (t === "auto" && darkPhone.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelector("meta[name=theme-color]").content = dark ? "#0e121c" : "#f4f5f8";
+}
+$("theme").value = getItem("my-money-theme") || "auto";
+$("theme").onchange = () => { setItem("my-money-theme", $("theme").value); paint(); };
+darkPhone.addEventListener("change", paint);
+paint();
+
+/* ---------- Bottom menu ---------- */
+const TITLES = { goalTab: "Goals", settings: "Settings" };
+function openTab(id) {
+  for (const t of document.querySelectorAll(".tab")) t.hidden = t.id !== id;
+  for (const b of document.querySelectorAll("[data-tab]"))
+    if (b.dataset.tab === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  $("monthBar").hidden = !!TITLES[id];
+  $("appName").hidden = !!TITLES[id];
+  $("title").hidden = !TITLES[id];
+  $("title").textContent = TITLES[id] || "";
+  scrollTo(0, 0);
+}
+for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => openTab(b.dataset.tab);
+$("setupGo").onclick = () => { openTab("budget"); $("salary").focus(); };
+$("goalFirst").onclick = () => openGoal(null);
+// Hide the menu while the keyboard is open.
+const menu = document.querySelector("nav");
+// Wait a moment before showing it again, so it cannot catch a tap meant for the page.
+let menuTimer;
+document.addEventListener("focusin", e => { if (e.target.matches("input[type=text]")) { clearTimeout(menuTimer); menu.hidden = true; } });
+document.addEventListener("focusout", () => { clearTimeout(menuTimer); menuTimer = setTimeout(() => { menu.hidden = false; }, 300); });
+
+/* ---------- Start ---------- */
+// If the app stays open past midnight, move to the new day.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || seenToday === today()) return;
+  const wasNow = month === periodOf(seenToday);
+  seenToday = today();
+  runBills();
+  if (wasNow) openMonth(nowMonth()); else render();
+});
+// Keep two open windows of the app the same.
+addEventListener("storage", e => { if (e.key === KEY) { state = load(); render(); } });
+
+const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const onPhone = /Android|iPhone|iPad/.test(navigator.userAgent);
+$("install").hidden = installed || !onPhone || getItem("my-money-install") === "hide";
+$("installClose").onclick = () => { setItem("my-money-install", "hide"); $("install").hidden = true; };
+
+runBills();
+openMonth(month);
+if (loadProblem) toast("Your saved data could not be read. Please restore your last backup.");
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
