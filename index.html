@@ -22,7 +22,7 @@
   --line: #e6e9ef; --track: #e6e9ef; --field: #f4f5f8; --edge: #8a93a6;
   --action: #1f3fae; --on-action: #ffffff;
   --bad: #b3202c; --bad-bg: #fcecee; --warn: #8a5a00; --warn-bg: #fdf3dc;
-  --payment: #7a4fae; --saving: #2a8553; --fun: #c96a1c; --daily: #2f5fd0; --goal: #1f3fae;
+  --payment: #7a4fae; --saving: #2a8553; --fun: #c96a1c; --daily: #2f5fd0; --goal: #1f3fae; --good: #1f6e43; --good-bg: #e6f4ec;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -30,7 +30,7 @@
   --line: #273045; --track: #2a3349; --field: #111726; --edge: #69738c;
   --action: #a3b8ff; --on-action: #101a3a;
   --bad: #ff9aa2; --bad-bg: #3a1f28; --warn: #ffd06a; --warn-bg: #362c17;
-  --payment: #b493e0; --saving: #5dbd88; --fun: #ec9c5a; --daily: #84a6ff; --goal: #a3b8ff;
+  --payment: #b493e0; --saving: #5dbd88; --fun: #ec9c5a; --daily: #84a6ff; --goal: #a3b8ff; --good: #7ad3a0; --good-bg: #173226;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -58,6 +58,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .badtext { color: var(--bad); }
 .warntext { color: var(--warn); }
 .note { display: block; width: 100%; text-align: left; border: 0; border-radius: 12px; padding: 12px 14px; font-size: 15px; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+.note.good { background: var(--good-bg); color: var(--good); }
 .note.bad { background: var(--bad-bg); color: var(--bad); }
 
 .btn { min-height: 48px; border-radius: 12px; border: 1px solid var(--edge); background: transparent; padding: 10px 16px; font-weight: 600; }
@@ -95,6 +96,13 @@ header { margin-bottom: 8px; }
 .bar { display: block; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .3s; }
 .hero .bar + p { margin-top: 12px; }
+.replink { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 64px; border: 0; padding: 12px 16px; text-align: left; }
+.replink b { display: block; font-weight: 600; }
+#repBody h3 { margin: 24px 0 6px; font-size: 16px; }
+.saved { font-size: clamp(34px, 11vw, 46px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.plain .sum:last-child { border: 0; margin: 0; padding: 3px 0; color: var(--soft); font-weight: 400; }
+#repBody .sum span:first-child { overflow-wrap: anywhere; padding-right: 16px; }
+#repBody .hint { margin-top: 20px; }
 .setup .btn { margin-top: 14px; }
 .setup p { margin-top: 4px; }
 .day { margin-top: 18px; }
@@ -225,6 +233,7 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
       <span class="bar" aria-hidden="true"><i id="dailyBar"></i></span>
       <p id="perDay"></p>
     </div>
+    <button class="card replink go" id="reportOpen" type="button" hidden><span><b>Month report</b><span class="soft" id="reportSub"></span></span></button>
     <div class="stack" id="alerts" style="margin:0" hidden></div>
     <div class="card">
       <div class="row"><h2>Spending</h2><span class="num" id="monthTotal"></span></div>
@@ -333,6 +342,12 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
     <button class="btn main wide" id="addSave" type="submit">Add</button>
     <button class="link badtext" id="addDelete" type="button">Delete</button>
   </form>
+</dialog>
+
+<dialog id="reportDlg" aria-labelledby="repT">
+  <div class="row"><h2 id="repT" tabindex="-1" autofocus></h2><button class="link" type="button" data-close>Close</button></div>
+  <p class="soft" id="repRange"></p>
+  <div id="repBody"></div>
 </dialog>
 
 <dialog id="shareDlg" aria-labelledby="shareT">
@@ -556,6 +571,106 @@ const sum = list => list.reduce((t, s) => t + s.sen, 0);
 // Money paid from a goal was already counted when it was put aside.
 const counted = list => sum(list.filter(s => s.budget !== "goal"));
 
+/* ---------- Unused Fun money goes to Saving ---------- */
+// Once a month has ended, its leftover Fun money is added to the next month's Saving.
+// It is worked out each time, so late changes to an old month are always included.
+function funLeft(m) {
+  const d = state.months[m];
+  if (!d || !d.salary || m >= nowMonth()) return 0;
+  return Math.max(0, d.budgets.fun - sum(inMonth(m).filter(s => s.budget === "fun")));
+}
+const extraSaving = m => funLeft(shift(m, -1));
+
+/* ---------- Month report ---------- */
+// Salary = spent + not spent (bills and daily) + saved. It always adds up to the salary.
+function report(m) {
+  const d = state.months[m];
+  if (!d || !d.salary) return null;
+  const list = inMonth(m), spent = {}, over = {};
+  let aside = 0;   // Fun money put aside for a goal is saved, not spent
+  for (const id of ["payment", "fun", "daily"]) {
+    const items = list.filter(s => s.budget === id), goals = sum(items.filter(s => s.goal));
+    spent[id] = sum(items) - goals;
+    aside += goals;
+    over[id] = Math.max(0, sum(items) - d.budgets[id]);
+  }
+  const total = spent.payment + spent.fun + spent.daily, kept = d.salary - total;
+  const unspent = Math.max(0, Math.min(kept, Math.max(0, d.budgets.payment - spent.payment) + Math.max(0, d.budgets.daily - spent.daily)));
+  const usedFun = spent.fun + aside, funFree = Math.max(0, d.budgets.fun - usedFun);
+  return { salary: d.salary, budgets: d.budgets, spent, total, unspent, saved: kept - unspent, aside, funFree,
+    over: over.payment + over.fun + over.daily, ended: m < nowMonth(), list,
+    // The breakdown is shown only when its parts add up to the total.
+    planned: d.budgets.saving + funFree + aside - over.payment - over.fun - over.daily === kept - unspent,
+    marked: sum(list.filter(s => s.budget === "saving")), fromGoals: sum(list.filter(s => s.budget === "goal")) };
+}
+// Fun and Daily items added together by name, biggest first.
+function topItems(list) {
+  const by = new Map();
+  for (const s of list) {
+    if (s.goal || (s.budget !== "fun" && s.budget !== "daily")) continue;
+    const k = s.what.toLowerCase(), o = by.get(k) || { what: s.what, sen: 0, times: 0 };
+    o.sen += s.sen; o.times++;
+    by.set(k, o);
+  }
+  return [...by.values()].sort((a, b) => b.sen - a.sen).slice(0, 5);
+}
+function openReport(m) {
+  const x = report(m);
+  if (!x) return;
+  const body = $("repBody"), name = MONTHS[+m.slice(5) - 1];
+  const line = (n, v) => { const p = el("div", "sum"); p.append(el("span", "", n), el("span", "num", v)); return p; };
+  const group = (title, lines) => { const g = el("div"); g.append(...lines); body.append(el("h3", "", title), g); };
+  $("repT").textContent = monthName(m) + " report";
+  $("repRange").textContent = `${dayMonth(firstDay(m))} to ${dayMonth(lastDay(m))}` + (x.ended ? "" : ", not finished yet");
+  body.replaceChildren();
+
+  const head = el("p", x.saved < 0 ? "badtext" : "", x.saved < 0 ? "Spent more than your salary by" : x.ended ? "You saved" : "On track to save");
+  head.style.marginTop = "16px";
+  body.append(head, el("p", "saved num" + (x.saved < 0 ? " badtext" : ""), short(Math.abs(x.saved))));
+  const last = report(shift(m, -1)), diff = last ? x.saved - last.saved : 0;
+  if (x.saved >= 0) body.append(el("p", "soft", `${Math.round(x.saved / x.salary * 100)}% of your salary` +
+    (x.ended && last && diff ? `, ${short(Math.abs(diff))} ${diff > 0 ? "more" : "less"} than ${MONTHS[+shift(m, -1).slice(5) - 1]}` : "") +
+    (x.ended ? "" : ", if you spend no more Fun money")));
+
+  if (x.planned && x.saved >= 0) group("How you saved it", [
+    line("Saving", short(x.budgets.saving)),
+    ...(x.funFree ? [line("Unused Fun money", "+ " + short(x.funFree))] : []),
+    ...(x.aside ? [line("Fun money put aside for goals", "+ " + short(x.aside))] : []),
+    ...(x.over ? [line("Spent over budget", "− " + short(x.over))] : []),
+    line("Total saved", short(x.saved))]);
+
+  group("Where your salary went", [
+    ...["payment", "fun", "daily"].map(id => line(budgetName(id), short(x.spent[id]))),
+    ...(x.unspent ? [line("Not spent (bills and daily)", short(x.unspent))] : []),
+    line(x.saved < 0 ? "Overspent" : "Saved", short(x.saved)),
+    line("Salary", short(x.salary))]);
+
+  const top = topItems(x.list);
+  if (top.length) {
+    const g = el("div");
+    for (const t of top) g.append(line(t.what + (t.times > 1 ? `, ${t.times} times` : ""), short(t.sen)));
+    g.className = "plain";
+    body.append(el("h3", "", "Most spent on"), g);
+  }
+
+  // Every finished month, newest first.
+  const done = Object.keys(state.months).filter(k => k < nowMonth() && state.months[k].salary).sort().reverse();
+  if (done.length) {
+    const all = done.reduce((t, k) => t + report(k).saved, 0), g = el("div");
+    for (const k of done.slice(0, 12)) {
+      const b = button("", "item", () => { openReport(k); $("reportDlg").scrollTop = 0; });
+      b.append(el("span", "", monthName(k)), el("span", "num go", short(report(k).saved)));
+      g.append(b);
+    }
+    const t = line(done.length === 1 ? "Total, 1 month" : `Total, ${done.length} months`, short(all));
+    g.append(t);
+    body.append(el("h3", "", "Saved each month"), g);
+  }
+  if (x.fromGoals) body.append(el("p", "soft hint", `You also paid ${short(x.fromGoals)} from goal money saved earlier.`));
+  body.append(el("p", "soft hint", `Based on what you entered. You marked ${short(x.marked)} as moved to Saving in ${name}.`));
+  if (!$("reportDlg").open) $("reportDlg").showModal();
+}
+
 /* ---------- Sharing the salary ---------- */
 // A bill with "times" stops after that many payments, like PayLater. 0 means no end.
 const billEnd = b => b.times ? shift(b.start, b.times - 1) : "9999-12";
@@ -605,7 +720,7 @@ function runGoals() {
   if (!m || !m.salary) return done;
   for (const g of state.goals) {
     if (!g.auto || g.hidden || g.autoDone === now) continue;
-    const { due } = goalInfo(g), left = m.budgets[g.from] - sum(inMonth(now).filter(s => s.budget === g.from));
+    const { due } = goalInfo(g), left = m.budgets[g.from] + (g.from === "saving" ? extraSaving(now) : 0) - sum(inMonth(now).filter(s => s.budget === g.from));
     if (!due || due > left) continue;
     state.spending.push({ id: newId(), what: g.name, sen: due, budget: g.from, date: today(), at: Date.now(), goal: g.id });
     g.autoDone = now;
@@ -741,18 +856,20 @@ function render() {
   // Budgets
   $("copied").hidden = !data.copied || !!data.salary;
   if (data.copied) $("copied").textContent = "Copied from " + monthName(data.copied) + ".";
-  const alerts = [];
+  const alerts = [], extra = extraSaving(month), before = MONTHS[+shift(month, -1).slice(5) - 1];
   for (const b of BUDGETS) {
-    const r = rows[b.id], budget = data.budgets[b.id];
+    const r = rows[b.id], budget = data.budgets[b.id] + (b.id === "saving" ? extra : 0);
     const spent = sum(list.filter(s => s.budget === b.id)), left = budget - spent;
     const isSaving = b.id === "saving", isOver = left < 0 && !isSaving;
     // Warn at 80% for the budgets you can still control.
-    const near = !isOver && budget > 0 && spent >= budget * .8 && (b.id === "fun" || b.id === "daily");
+    const near = !isOver && month >= thisMonth && budget > 0 && spent >= budget * .8 && (b.id === "fun" || b.id === "daily");
     showValue(r.input, budget);
     r.used.textContent = short(spent) + " used of";
     r.left.textContent = !budget && !spent ? "No budget yet"
       : left >= 0 ? (near ? "Only " : "") + short(left) + (isSaving ? " to save" : " left")
       : short(-left) + (isSaving ? " extra" : " over");
+    const moved = b.id === "fun" ? funLeft(month) : 0;
+    if (moved) r.left.textContent = short(moved) + " to Saving";
     r.left.classList.toggle("badtext", isOver);
     r.left.classList.toggle("warntext", near);
     const width = (budget ? Math.min(100, spent / budget * 100) : spent ? 100 : 0) + "%";
@@ -767,14 +884,24 @@ function render() {
       r.hint.replaceChildren(...(data.salary ? [
         line("Salary", short(data.salary)),
         ...["payment", "fun", "daily"].map(id => line(budgetName(id), "− " + short(data.budgets[id]))),
+        ...(extra ? [line(`Fun money left from ${before}`, "+ " + short(extra))] : []),
         line("Saving", short(budget))] : ["Enter your salary and the app works this out."]));
     } else {
       const coming = b.id === "payment" ? sum(state.bills.filter(x => x.next === month && !billDone(x))) : 0;
-      r.hint.textContent = coming ? short(coming) + " of bills still to come this month." : "";
+      r.hint.textContent = coming ? short(coming) + " of bills still to come this month."
+        : b.id !== "fun" ? "" : moved ? "Added to Saving for " + monthName(shift(month, 1)) + "."
+        : month >= thisMonth ? `Anything left after ${dayMonth(lastDay(month))} goes to Saving.` : "";
     }
   }
   $("alerts").replaceChildren(...alerts.map(([t, bad]) => button(t, "note" + (bad ? " bad" : ""), () => openTab("budget"))));
-  $("alerts").hidden = !alerts.length;
+  // In the first week, point to the report of the month that just ended.
+  const old1 = shift(month, -1);
+  if (month === thisMonth && report(old1) && daysBetween(firstDay(month), now) < 7)
+    $("alerts").append(button(`${before} report is ready.` + (extra ? ` ${short(extra)} unused Fun money went to Saving.` : ""), "note good", () => openReport(old1)));
+  const rep = report(month);
+  $("reportOpen").hidden = !rep;
+  if (rep) $("reportSub").textContent = rep.saved < 0 ? short(-rep.saved) + " over your salary" : (rep.ended ? "You saved " : "On track to save ") + short(rep.saved);
+  $("alerts").hidden = !$("alerts").children.length;
 
   // Daily usage
   const spentDaily = sum(list.filter(s => s.budget === "daily")), dailyLeft = data.budgets.daily - spentDaily;
@@ -954,7 +1081,10 @@ function moneyField(input, set, get) {
     save();
     render();
   });
-  input.addEventListener("focus", () => setTimeout(() => { if (document.activeElement === input) input.select(); }, 0));
+  input.addEventListener("focus", () => {
+    const was = input.value;   // select the old amount, but never what you just started typing
+    setTimeout(() => { if (document.activeElement === input && input.value === was) input.select(); }, 0);
+  });
   input.addEventListener("blur", () => {
     if (input.value.trim() !== "" && readMoney(input.value) === null) toast("Use numbers only, like 1500 or 8.50.");
     showValue(input, get(getMonth(month)));
@@ -971,6 +1101,7 @@ $("prev").onclick = () => openMonth(shift(month, -1));
 $("next").onclick = () => openMonth(shift(month, 1));
 $("goNow").onclick = () => openMonth(nowMonth());
 $("month").onchange = e => openMonth(e.target.value);
+$("reportOpen").onclick = () => openReport(month);
 $("showAll").onclick = () => { showAll = !showAll; render(); };
 
 // The same form adds a new item or changes an old one.
