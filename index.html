@@ -343,7 +343,7 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
     <div>
       <div class="amount">
         <label for="amount">Amount</label>
-        <div><span>RM</span><input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="amountErr"></div>
+        <div><span>RM</span><input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0.00" aria-describedby="amountErr"></div>
       </div>
       <p class="err" id="amountErr" hidden>Enter an amount, like 8.50.</p>
     </div>
@@ -1192,6 +1192,12 @@ function openAdd(id) {
   $("addDlg").scrollTop = 0;
 }
 $("add").onclick = () => openAdd(null);
+// Like Touch 'n Go: type 8, 5, 0 and it shows 8.50. The last two digits are always sen.
+$("amount").addEventListener("input", () => {
+  const a = $("amount"), digits = a.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 9);
+  a.value = digits ? plain(+digits) : "";
+  a.setSelectionRange(a.value.length, a.value.length);
+});
 $("what").addEventListener("input", guessBudget);
 $("pick").addEventListener("change", () => { picked = true; });
 $("form").onsubmit = e => {
