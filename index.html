@@ -6,7 +6,7 @@
 <title>My Money</title>
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f4f5f8">
+<meta name="theme-color" content="#f5f6f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Money">
@@ -15,22 +15,22 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
-/* Budget colours follow Malaysian banknotes: RM100 violet, RM5 green, RM20 orange, RM1 blue. */
+/* Neutral greys. Colour is only for budgets, warnings and progress. */
 :root {
   color-scheme: light;
-  --bg: #f4f5f8; --card: #ffffff; --ink: #141a2b; --soft: #5b6478;
-  --line: #e6e9ef; --track: #e6e9ef; --field: #f4f5f8; --edge: #8a93a6;
-  --action: #1f3fae; --on-action: #ffffff;
-  --bad: #b3202c; --bad-bg: #fcecee; --warn: #8a5a00; --warn-bg: #fdf3dc;
-  --payment: #7a4fae; --saving: #2a8553; --fun: #c96a1c; --daily: #2f5fd0; --goal: #1f3fae; --hero: #1c2d6b; --good: #1f6e43; --good-bg: #e6f4ec;
+  --bg: #f5f6f5; --card: #ffffff; --ink: #161918; --soft: #5c6360;
+  --line: #e5e8e6; --track: #e5e8e6; --field: #f5f6f5; --edge: #8a918e;
+  --action: #1c211f; --on-action: #ffffff;
+  --bad: #a8323a; --bad-bg: #faeeee; --warn: #80590f; --warn-bg: #f9f3e4;
+  --payment: #75688f; --saving: #2f7d54; --fun: #ad7430; --daily: #3f6d9c; --goal: #1c211f; --hero: #1c211f; --good: #1f6e43; --good-bg: #e9f3ed;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0e121c; --card: #181e2c; --ink: #eceff6; --soft: #a2abbf;
-  --line: #273045; --track: #2a3349; --field: #111726; --edge: #69738c;
-  --action: #a3b8ff; --on-action: #101a3a;
-  --bad: #ff9aa2; --bad-bg: #3a1f28; --warn: #ffd06a; --warn-bg: #362c17;
-  --payment: #b493e0; --saving: #5dbd88; --fun: #ec9c5a; --daily: #84a6ff; --goal: #a3b8ff; --hero: #22316b; --good: #7ad3a0; --good-bg: #173226;
+  --bg: #0f1110; --card: #1a1d1c; --ink: #eef0ef; --soft: #a4aba8;
+  --line: #2a2f2d; --track: #2f3432; --field: #121514; --edge: #6e7673;
+  --action: #eef0ef; --on-action: #161918;
+  --bad: #f0a0a4; --bad-bg: #352123; --warn: #e6c680; --warn-bg: #302919;
+  --payment: #a99bc6; --saving: #62b588; --fun: #d6a066; --daily: #86aed6; --goal: #eef0ef; --hero: #252a28; --good: #86cda6; --good-bg: #1a2c23;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -92,7 +92,7 @@ header { margin-bottom: 8px; }
 /* Home */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hero { background: var(--hero); color: #fff; border-radius: 22px; padding: 20px;
-  --daily: #a9c0ff; --warn: #ffd06a; --bad: #ffa9b0; --track: rgb(255 255 255 / .18); }
+  --daily: #ffffff; --warn: #e6c680; --bad: #f0a0a4; --track: rgb(255 255 255 / .18); }
 #perDay strong { display: block; font-size: 17px; }
 .hero h2 { font-size: 15px; font-weight: 600; opacity: .86; }
 .big { font-size: clamp(36px, 12vw, 50px); line-height: 1.1; font-weight: 700; letter-spacing: -.025em; margin: 2px 0 14px; }
@@ -159,6 +159,27 @@ header { margin-bottom: 8px; }
 .empty h2 { font-size: 19px; }
 .empty p { margin: 6px 0 20px; }
 
+/* Push-ups */
+.pday { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
+.pday .btn { padding: 0; font-size: 22px; line-height: 1; }
+.padd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.padd .btn { padding: 0; font-size: 18px; min-height: 54px; }
+.pform { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.ptot b { display: block; font-size: 28px; line-height: 1.2; }
+.ptot .card { padding: 14px 18px; }
+.pscroll { overflow-x: auto; padding: 4px 4px 10px; margin-top: 4px; }
+#puGrid { display: grid; grid-template-rows: 20px repeat(7, 14px); grid-auto-columns: 14px; gap: 3px; width: max-content; }
+#puGrid span { width: 0; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--soft); }
+#puGrid button, .pkey i { padding: 0; border: 0; border-radius: 3px; background: var(--track); }
+#puGrid .l1, .pkey .l1 { background: color-mix(in srgb, var(--saving) 35%, var(--card)); }
+#puGrid .l2, .pkey .l2 { background: color-mix(in srgb, var(--saving) 62%, var(--card)); }
+#puGrid .l3, .pkey .l3 { background: var(--saving); }
+#puGrid .l4, .pkey .l4 { background: color-mix(in srgb, var(--saving) 55%, var(--ink)); }
+#puGrid button:disabled { opacity: .4; }
+#puGrid .on { outline: 2px solid var(--ink); outline-offset: 1px; }
+.pkey { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.pkey i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; }
+
 /* Settings */
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -206,7 +227,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 
 /* Bottom menu */
 nav { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
-nav div { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; }
+nav div { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; }
 nav button { border: 0; background: none; min-height: 52px; padding: 4px 0; font-size: 12px; font-weight: 600; color: var(--soft); display: grid; justify-items: center; align-content: center; gap: 2px; border-radius: 12px; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav [aria-current] { color: var(--action); }
@@ -302,6 +323,35 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
     <div class="goals" id="goals"></div>
     <button class="btn wide" id="goalAdd" type="button">Add a goal</button>
     <button class="link" id="goalSafe" type="button">Start an emergency fund</button>
+  </section>
+
+  <section class="tab" id="push" hidden>
+    <div class="pday">
+      <button class="btn" id="puPrev" type="button" aria-label="Previous day">‹</button>
+      <input id="puDate" type="date" aria-label="Day" min="2000-01-01">
+      <button class="btn" id="puNext" type="button" aria-label="Next day">›</button>
+    </div>
+    <div class="hero">
+      <h2 id="puLabel"></h2>
+      <p class="big num" id="puCount" style="margin-bottom:0"></p>
+    </div>
+    <div class="card">
+      <div class="padd" id="puAdd"></div>
+      <form class="pform" id="puForm" novalidate style="margin-top:8px">
+        <input id="puNum" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="Other" aria-label="Other number of push-ups">
+        <button class="btn" type="submit">Add</button>
+        <button class="btn" id="puSet" type="button">Set total</button>
+      </form>
+    </div>
+    <div class="two ptot">
+      <div class="card"><b class="num" id="puMonth"></b><span class="soft" id="puMonthL"></span></div>
+      <div class="card"><b class="num" id="puYear"></b><span class="soft" id="puYearL"></span></div>
+    </div>
+    <div class="card">
+      <div class="row"><h2 id="puYearT"></h2><span><button class="btn" id="puYPrev" type="button" aria-label="Previous year">‹</button> <button class="btn" id="puYNext" type="button" aria-label="Next year">›</button></span></div>
+      <div class="pscroll" id="puScroll"><div id="puGrid"></div></div>
+      <p class="soft pkey"><span><i></i>0</span><span><i class="l1"></i>1–19</span><span><i class="l2"></i>20–49</span><span><i class="l3"></i>50–99</span><span><i class="l4"></i>100+</span></p>
+    </div>
   </section>
 
   <section class="tab" id="settings" hidden>
@@ -427,6 +477,7 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
     <button type="button" data-tab="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/></svg>Budget</button>
     <button type="button" id="add" aria-label="Add spending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button type="button" data-tab="goalTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></svg>Goals</button>
+    <button type="button" data-tab="push"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11"/></svg>Push-ups</button>
     <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg>Settings</button>
   </div>
 </nav>
@@ -1434,10 +1485,97 @@ $("bRemove").onclick = () => {
   toast(`Removed ${gone.name}. Past payments stay.`, () => { state.bills.push(gone); shareAgain(); save(); render(); });
 };
 
+/* ---------- Push-ups ---------- */
+// Kept apart from your money, as { "2026": { "2026-12-24": 50 } }.
+// The separate push-up page on your GitHub uses the same place, so both show the same counts.
+const PUSH_KEY = "pushup-tracker", PUSH_MAX = 99999;
+function cleanPush(d) {
+  const out = {};
+  if (!d || typeof d !== "object") return out;
+  for (const days of Object.values(d)) {
+    if (!days || typeof days !== "object") continue;
+    for (const [k, n] of Object.entries(days))
+      if (realDate(k) && Number.isFinite(n) && n >= 0) (out[k.slice(0, 4)] ||= {})[k] = Math.min(PUSH_MAX, Math.round(n));
+  }
+  return out;
+}
+function loadPush() { try { return cleanPush(JSON.parse(getItem(PUSH_KEY))); } catch (e) { return {}; } }
+const countDays = d => Object.values(d).reduce((t, y) => t + Object.keys(y).length, 0);
+let push = loadPush(), pushDay = null, pushYear = +today().slice(0, 4);   // pushDay null means today
+const pushOn = k => (push[k.slice(0, 4)] || {})[k] || 0;
+const pushSum = start => Object.entries(push[start.slice(0, 4)] || {}).reduce((t, [k, n]) => t + (k.startsWith(start) ? n : 0), 0);
+const many = n => n.toLocaleString("en");
+function savePush() {
+  if (setItem(PUSH_KEY, JSON.stringify(push))) return true;
+  toast("Could not save. Your phone may be full, or you are in private browsing.");
+  return false;
+}
+function putPush(k, n) {
+  const was = pushOn(k), v = Math.max(0, Math.min(PUSH_MAX, n));
+  if (v === was) return;
+  const write = x => { (push[k.slice(0, 4)] ||= {})[k] = x; const ok = savePush(); drawPush(); return ok; };
+  if (write(v)) toast(v > was ? `Added ${many(v - was)} push-ups.` : `Total is now ${many(v)}.`, () => write(was));
+}
+function pickPush(k) {
+  pushDay = k >= today() ? null : k;
+  pushYear = +(pushDay || today()).slice(0, 4);
+  drawPush(true);
+}
+function movePush(by) { const d = asDate(pushDay || today()); d.setDate(d.getDate() + by); pickPush(dayKey(d)); }
+function drawPush(centre) {
+  const now = today(), k = pushDay || now;
+  $("puDate").max = now;
+  $("puDate").value = k;
+  $("puNext").disabled = k >= now;
+  $("puLabel").textContent = k === now ? "Push-ups today" : "Push-ups on " + shortDay(k);
+  $("puCount").textContent = many(pushOn(k));
+  $("puMonth").textContent = many(pushSum(k.slice(0, 7)));
+  $("puMonthL").textContent = "in " + monthName(k.slice(0, 7));
+  $("puYear").textContent = many(pushSum(pushYear + "-"));
+  $("puYearL").textContent = "in " + pushYear;
+  $("puYearT").textContent = pushYear;
+  $("puYNext").disabled = pushYear >= +now.slice(0, 4);
+  $("puYPrev").disabled = pushYear <= 2000;
+  // One square a day, weeks start on Monday.
+  const cells = [], d = new Date(pushYear, 0, 1), off = (d.getDay() + 6) % 7;
+  for (let i = off; d.getFullYear() === pushYear; d.setDate(d.getDate() + 1), i++) {
+    const day = dayKey(d), n = pushOn(day), col = Math.floor(i / 7) + 1;
+    if (d.getDate() === 1) { const t = el("span", "", MONTHS[d.getMonth()].slice(0, 3)); t.style.gridArea = `1 / ${col}`; cells.push(t); }
+    const b = button("", (n >= 100 ? "l4" : n >= 50 ? "l3" : n >= 20 ? "l2" : n ? "l1" : "") + (day === k ? " on" : ""), () => pickPush(day));
+    b.style.gridArea = `${i % 7 + 2} / ${col}`;
+    b.tabIndex = -1;
+    b.disabled = day > now;
+    b.title = `${shortDay(day)}: ${many(n)}`;
+    b.setAttribute("aria-label", b.title);
+    cells.push(b);
+  }
+  $("puGrid").replaceChildren(...cells);
+  if (centre === true) {
+    const on = $("puGrid").querySelector(".on"), box = $("puScroll");
+    box.scrollLeft = on ? on.offsetLeft - box.offsetLeft - box.clientWidth * .7 : 0;
+  }
+}
+for (const n of [5, 10, 20, 50]) $("puAdd").append(button("+" + n, "btn main", () => putPush(pushDay || today(), pushOn(pushDay || today()) + n)));
+function readPush() {
+  const t = $("puNum").value.trim();
+  if (!/^\d+$/.test(t)) { toast("Type a number first, like 25."); $("puNum").focus(); return null; }
+  $("puNum").value = "";
+  return +t;
+}
+$("puForm").onsubmit = e => { e.preventDefault(); const n = readPush(), k = pushDay || today(); if (n !== null) putPush(k, pushOn(k) + n); };
+$("puSet").onclick = () => { const n = readPush(); if (n !== null) putPush(pushDay || today(), n); };
+$("puPrev").onclick = () => movePush(-1);
+$("puNext").onclick = () => movePush(1);
+$("puDate").onchange = () => { if (realDate($("puDate").value)) pickPush($("puDate").value); };
+$("puYPrev").onclick = () => { pushYear--; drawPush(true); };
+$("puYNext").onclick = () => { pushYear++; drawPush(true); };
+addEventListener("storage", e => { if (e.key === PUSH_KEY) { push = loadPush(); drawPush(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (!pushDay) pushYear = +today().slice(0, 4); drawPush(); } });
+
 /* ---------- Backup and restore ---------- */
 $("backup").onclick = async () => {
   const name = `my-money-backup-${today()}.json`;
-  const text = JSON.stringify({ app: "my-money", saved: new Date().toISOString(), data: state }, null, 2);
+  const text = JSON.stringify({ app: "my-money", saved: new Date().toISOString(), data: state, pushups: push }, null, 2);
   const file = new File([text], name, { type: "application/json" });
   let shared = false;
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1462,16 +1600,30 @@ $("file").onchange = async e => {
   const file = e.target.files[0];
   e.target.value = "";
   if (!file) return;
-  let data = null;
+  let data = null, pushData = null;
   try {
     const j = JSON.parse(await file.text());
-    if (j && j.app === "my-money") data = clean(j.data);
+    if (j && j.app === "my-money") {
+      data = clean(j.data);
+      if (j.pushups) pushData = cleanPush(j.pushups);   // older backups have none, so the counts here stay
+    } else pushData = cleanPush(j);
   } catch (err) {}
+  // A backup from the push-up page only touches your push-ups.
+  if (!data && pushData && countDays(pushData)) {
+    const old = push, next = { ...push };
+    for (const y in pushData) next[y] = { ...next[y], ...pushData[y] };
+    push = next;
+    const ok = savePush();
+    drawPush();
+    if (ok) toast(`Restored ${countDays(pushData)} days of push-ups.`, () => { push = old; savePush(); drawPush(); });
+    return;
+  }
   if (!data) { toast("That is not a My Money backup file. Nothing was changed."); return; }
-  if (!confirm(`This backup has ${data.spending.length} spending items. It will replace the ${state.spending.length} items on this phone now. Continue?`)) return;
-  const before = state;
+  if (!confirm(`This backup has ${data.spending.length} spending items. It will replace the ${state.spending.length} items on this phone now.${pushData ? " Your push-ups will be replaced too." : ""} Continue?`)) return;
+  const before = state, pushBefore = push;
+  if (pushData) { push = pushData; savePush(); drawPush(); }
   state = data; runBills(); save(); openMonth(month);
-  toast("Backup restored.", () => { state = before; save(); openMonth(month); });
+  toast("Backup restored.", () => { state = before; push = pushBefore; savePush(); drawPush(); save(); openMonth(month); });
 };
 
 /* ---------- Payday ---------- */
@@ -1490,7 +1642,7 @@ const darkPhone = matchMedia("(prefers-color-scheme: dark)");
 function paint() {
   const t = $("theme").value, dark = t === "dark" || (t === "auto" && darkPhone.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.querySelector("meta[name=theme-color]").content = dark ? "#0e121c" : "#f4f5f8";
+  document.querySelector("meta[name=theme-color]").content = dark ? "#0f1110" : "#f5f6f5";
 }
 $("theme").value = getItem("my-money-theme") || "auto";
 $("theme").onchange = () => { setItem("my-money-theme", $("theme").value); paint(); };
@@ -1498,7 +1650,7 @@ darkPhone.addEventListener("change", paint);
 paint();
 
 /* ---------- Bottom menu ---------- */
-const TITLES = { goalTab: "Goals", settings: "Settings" };
+const TITLES = { goalTab: "Goals", push: "Push-ups", settings: "Settings" };
 function openTab(id) {
   for (const t of document.querySelectorAll(".tab")) t.hidden = t.id !== id;
   for (const b of document.querySelectorAll("[data-tab]"))
@@ -1507,6 +1659,7 @@ function openTab(id) {
   $("appName").hidden = !!TITLES[id];
   $("title").hidden = !TITLES[id];
   $("title").textContent = TITLES[id] || "";
+  if (id === "push") drawPush(true);
   scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => openTab(b.dataset.tab);
