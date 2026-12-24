@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>My Money</title>
+<title>Daybook</title>
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f6f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="My Money">
+<meta name="apple-mobile-web-app-title" content="Daybook">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
@@ -82,12 +82,32 @@ input::placeholder { color: var(--soft); opacity: 1; }
 
 /* Top bar */
 header { margin-bottom: 8px; }
-.month { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; }
-.month button { height: 48px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--action); border-radius: 12px; }
-.month button:disabled { opacity: .3; }
-.month select { -webkit-appearance: none; appearance: none; border: 0; background: none; text-align: center; text-align-last: center; font-weight: 700; font-size: 18px; padding: 0; }
-#range { text-align: center; margin-top: -8px; }
-#goNow { display: block; margin: 0 auto; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.top > :first-child, #title { flex: 1; min-width: 0; }
+#monthBar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mpick { padding: 0; border: 0; background: none; text-align: left; display: grid; align-content: center; min-width: 0; min-height: 48px; border-radius: 10px; }
+.mname { display: flex; align-items: center; gap: 6px; font-size: 20px; line-height: 1.3; white-space: nowrap; letter-spacing: -.01em; }
+.mname svg { flex: none; width: 13px; height: 13px; fill: none; stroke: var(--soft); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#range { line-height: 1.35; }
+.mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mgrid button { position: relative; min-height: 54px; padding: 0; border: 1px solid transparent; border-radius: 14px; background: var(--field); font-weight: 600; }
+.mgrid .now { border-color: var(--edge); }
+.mgrid [aria-pressed="true"] { background: var(--action); color: var(--on-action); border-color: var(--action); }
+.mgrid .has::after { content: ""; position: absolute; left: 50%; bottom: 8px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; opacity: .55; }
+#monthDlg .row { margin: 6px 0 14px; }
+#monthDlg h2 { font-size: 22px; }
+#monthDlg .mstep { background: var(--field); }
+#monthDlg .two { margin-top: 16px; }
+.mstep { flex: none; display: flex; background: var(--card); border-radius: 14px; }
+.mstep button { width: 42px; height: 48px; padding: 0; border: 0; border-radius: 14px; background: none; font-size: 22px; line-height: 1; }
+.mstep button:disabled { opacity: .3; }
+#goNow { min-height: 40px; margin-top: 8px; padding: 0 14px; border: 0; border-radius: 20px; background: var(--card); font-size: 14px; font-weight: 600; }
+@media (max-width: 359px) { .mname { font-size: 16px; gap: 4px; } .mstep button { width: 38px; } }
+#gear { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 14px; background: var(--card); color: var(--soft); }
+#gear[aria-current] { background: var(--action); color: var(--on-action); }
+#gear svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#title { min-height: 48px; }
+header { margin-bottom: 14px; }
 
 /* Home */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -121,6 +141,9 @@ header { margin-bottom: 8px; }
 .field > label, legend, .label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; padding: 0; }
 .split { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--track); margin: 16px 0 8px; }
 .split i { display: block; height: 100%; }
+.shareRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.shareRow p { flex: 1 1 120px; }
+.shareRow .note { flex-basis: 100%; }
 .acts { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .ico { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--card)); }
 .ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -134,6 +157,8 @@ header { margin-bottom: 8px; }
 .bhead .bar { margin-top: 10px; }
 .left { font-weight: 600; text-align: right; }
 .bedit { padding-bottom: 16px; }
+.bhead .left::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 10px; border: solid var(--soft); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+.bhead[aria-expanded="true"] .left::after { margin-bottom: -1px; transform: rotate(225deg); }
 .bedit .money { flex: 0 1 160px; min-width: 146px; }
 .bedit .soft { white-space: normal; }
 .sum { display: flex; justify-content: space-between; padding: 3px 0; font-size: 15px; color: var(--soft); }
@@ -160,13 +185,22 @@ header { margin-bottom: 8px; }
 .empty p { margin: 6px 0 20px; }
 
 /* Push-ups */
-.pday { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
-.pday .btn { padding: 0; font-size: 22px; line-height: 1; }
+.phome { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
+.phopen { flex: 1; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none; text-align: left; }
+.phopen span, .phopen b { display: block; line-height: 1.3; }
+.phopen b { font-size: 22px; }
+.phome .btn { padding: 0 16px; }
+.pday { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; padding: 18px 10px 10px; text-align: center; }
+.pday .big { margin: 2px 0 0; }
+.pday button { min-height: 48px; border: 0; border-radius: 14px; background: rgb(255 255 255 / .1); color: #fff; font-size: 24px; line-height: 1; }
+.pday button:disabled { opacity: .3; }
+.pday .pedit { min-height: 44px; padding: 0 16px; background: none; font-size: 14px; font-weight: 600; opacity: .86; }
 .padd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.padd .btn { padding: 0; font-size: 18px; min-height: 54px; }
-.pform { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.padd .btn { background: var(--field); border-color: var(--line); padding: 0; font-size: 18px; min-height: 54px; }
+.pform { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .ptot b { display: block; font-size: 28px; line-height: 1.2; }
-.ptot .card { padding: 14px 18px; }
+.ptot { display: flex; align-items: center; gap: 28px; margin-bottom: 8px; }
+.ptot .mstep { margin-left: auto; background: var(--field); }
 .pscroll { overflow-x: auto; padding: 4px 4px 10px; margin-top: 4px; }
 #puGrid { display: grid; grid-template-rows: 20px repeat(7, 14px); grid-auto-columns: 14px; gap: 3px; width: max-content; }
 #puGrid span { width: 0; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--soft); }
@@ -177,10 +211,19 @@ header { margin-bottom: 8px; }
 #puGrid .l4, .pkey .l4 { background: color-mix(in srgb, var(--saving) 55%, var(--ink)); }
 #puGrid button:disabled { opacity: .4; }
 #puGrid .on { outline: 2px solid var(--ink); outline-offset: 1px; }
-.pkey { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.pkey i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; }
+.pkey { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.pkey i { display: inline-block; width: 12px; height: 12px; }
+.pkey i:first-of-type { margin-left: 4px; }
+.pkey i:last-of-type { margin-right: 4px; }
 
 /* Settings */
+.setrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.setrow:first-child { border-top: 0; padding-top: 0; }
+.setrow:last-child { padding-bottom: 0; }
+.setrow label { flex: 1; min-width: 0; }
+.setrow b, .setrow span { display: block; }
+.setrow b { font-weight: 600; }
+.setrow select { flex: none; width: 158px; }
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -189,6 +232,7 @@ dialog { border: 0; border-radius: 20px 20px 0 0; padding: 8px 20px calc(20px + 
 dialog::backdrop { background: rgb(5 8 18 / .5); }
 dialog form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 dialog h2 { font-size: 19px; outline: none; }
+dialog form > h2 { padding-top: 14px; }
 dialog .link { justify-self: center; }
 .link.badtext { color: var(--bad); }
 @media (min-width: 560px) { dialog { margin: auto; border-radius: 20px; } }
@@ -227,7 +271,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 
 /* Bottom menu */
 nav { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
-nav div { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; }
+nav div { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; }
 nav button { border: 0; background: none; min-height: 52px; padding: 4px 0; font-size: 12px; font-weight: 600; color: var(--soft); display: grid; justify-items: center; align-content: center; gap: 2px; border-radius: 12px; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav [aria-current] { color: var(--action); }
@@ -250,17 +294,22 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
 </head>
 <body>
 <header>
-  <h1 class="sr" id="appName">My Money</h1>
-  <div id="monthBar">
-    <div class="month">
-      <button id="prev" type="button" aria-label="Previous month">‹</button>
-      <select id="month" aria-label="Month"></select>
-      <button id="next" type="button" aria-label="Next month">›</button>
+  <h1 class="sr" id="appName">Daybook</h1>
+  <div class="top">
+    <div id="monthBar">
+      <button class="mpick" id="monthOpen" type="button" aria-haspopup="dialog">
+        <span class="mname"><b id="monthText"></b><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
+        <span class="soft" id="range"></span>
+      </button>
+      <div class="mstep">
+        <button id="prev" type="button" aria-label="Previous month">‹</button>
+        <button id="next" type="button" aria-label="Next month">›</button>
+      </div>
     </div>
-    <p class="soft" id="range"></p>
-    <button class="link" id="goNow" type="button" hidden>Back to this month</button>
+    <h1 id="title" hidden></h1>
+    <button id="gear" type="button" data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
   </div>
-  <h1 id="title" hidden></h1>
+  <button id="goNow" type="button" hidden>Back to this month</button>
 </header>
 
 <main>
@@ -283,6 +332,11 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
     </div>
     <button class="card replink go" id="reportOpen" type="button" hidden><span><b>Month report</b><span class="soft" id="reportSub"></span></span></button>
     <div class="stack" id="alerts" style="margin:0" hidden></div>
+    <div class="card phome" id="puCard">
+      <button class="phopen" id="puHome" type="button"><span class="soft">Push-ups today</span><b class="num" id="puHomeN"></b></button>
+      <button class="btn" id="puHome10" type="button" aria-label="Add 10 push-ups">+10</button>
+      <button class="btn" id="puHome20" type="button" aria-label="Add 20 push-ups">+20</button>
+    </div>
     <div class="card">
       <div class="row"><h2>Spending</h2><span class="num" id="monthTotal"></span></div>
       <div id="history"></div>
@@ -295,14 +349,14 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
       <label class="label" for="salary">Salary</label>
       <div class="money bigmoney"><span>RM</span><input id="salary" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
       <div class="split" id="split" aria-hidden="true"></div>
-      <p id="assign" role="status"></p>
+      <div class="shareRow"><p id="assign" role="status"></p>
       <div class="acts">
-        <button class="link" id="shareOpen" type="button">Change percentages</button>
+        <button class="link" id="shareOpen" type="button">Edit percentages</button>
         <button class="link" id="reshare" type="button" hidden>Use automatic</button>
-      </div>
+      </div></div>
     </div>
     <div class="card">
-      <h2>Must have</h2>
+      <h2>Budgets</h2>
       <p class="soft" id="copied" hidden></p>
       <div id="budgets"></div>
     </div>
@@ -310,7 +364,6 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
       <div class="row"><h2>Monthly bills</h2><button class="link" id="billAdd" type="button">Add bill</button></div>
       <p class="soft" id="billInfo">Added to Monthly payment on their day, every month.</p>
       <div id="bills"></div>
-      <div class="chips" id="billChips"></div>
     </div>
   </section>
 
@@ -319,38 +372,33 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
       <h2>Save for something big</h2>
       <p class="soft">Put a little aside each month for a trip, then pay with that money.</p>
       <button class="btn main" id="goalFirst" type="button">Add a goal</button>
+      <button class="link wide" id="goalSafe" type="button" style="margin-top:8px">Start an emergency fund</button>
     </div>
     <div class="goals" id="goals"></div>
     <button class="btn wide" id="goalAdd" type="button">Add a goal</button>
-    <button class="link" id="goalSafe" type="button">Start an emergency fund</button>
   </section>
 
   <section class="tab" id="push" hidden>
-    <div class="pday">
-      <button class="btn" id="puPrev" type="button" aria-label="Previous day">‹</button>
-      <input id="puDate" type="date" aria-label="Day" min="2000-01-01">
-      <button class="btn" id="puNext" type="button" aria-label="Next day">›</button>
-    </div>
-    <div class="hero">
-      <h2 id="puLabel"></h2>
-      <p class="big num" id="puCount" style="margin-bottom:0"></p>
+    <div class="hero pday">
+      <button id="puPrev" type="button" aria-label="Previous day">‹</button>
+      <div><h2 id="puLabel"></h2><p class="big num" id="puCount"></p><button class="pedit" id="puEdit" type="button">Edit total</button></div>
+      <button id="puNext" type="button" aria-label="Next day">›</button>
     </div>
     <div class="card">
       <div class="padd" id="puAdd"></div>
       <form class="pform" id="puForm" novalidate style="margin-top:8px">
-        <input id="puNum" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="Other" aria-label="Other number of push-ups">
-        <button class="btn" type="submit">Add</button>
-        <button class="btn" id="puSet" type="button">Set total</button>
+        <input id="puNum" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="Other amount" aria-label="Other number of push-ups">
+        <button class="btn main" type="submit">Add</button>
       </form>
     </div>
-    <div class="two ptot">
-      <div class="card"><b class="num" id="puMonth"></b><span class="soft" id="puMonthL"></span></div>
-      <div class="card"><b class="num" id="puYear"></b><span class="soft" id="puYearL"></span></div>
-    </div>
     <div class="card">
-      <div class="row"><h2 id="puYearT"></h2><span><button class="btn" id="puYPrev" type="button" aria-label="Previous year">‹</button> <button class="btn" id="puYNext" type="button" aria-label="Next year">›</button></span></div>
+      <div class="ptot">
+        <p><b class="num" id="puMonth"></b><span class="soft" id="puMonthL"></span></p>
+        <p><b class="num" id="puYear"></b><span class="soft" id="puYearL"></span></p>
+        <span class="mstep" id="puYears"><button id="puYPrev" type="button" aria-label="Previous year">‹</button><button id="puYNext" type="button" aria-label="Next year">›</button></span>
+      </div>
       <div class="pscroll" id="puScroll"><div id="puGrid"></div></div>
-      <p class="soft pkey"><span><i></i>0</span><span><i class="l1"></i>1–19</span><span><i class="l2"></i>20–49</span><span><i class="l3"></i>50–99</span><span><i class="l4"></i>100+</span></p>
+      <p class="soft pkey" role="img" aria-label="Lighter squares are fewer push-ups, darker squares are more. The darkest is 100 or more.">Less<i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>100+</p>
     </div>
   </section>
 
@@ -368,21 +416,12 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
       </div>
     </div>
     <div class="card">
-      <label for="payday"><h2>Payday</h2></label>
-      <div class="stack">
-        <p class="soft">Your month starts on this day.</p>
-        <select id="payday"></select>
-      </div>
-    </div>
-    <div class="card">
-      <label for="theme"><h2>Appearance</h2></label>
-      <div class="stack">
-        <select id="theme">
-          <option value="auto">Same as my phone</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-      </div>
+      <div class="setrow"><label for="payday"><b>Payday</b><span class="soft">Your month starts on this day</span></label><select id="payday"></select></div>
+      <div class="setrow"><label for="theme"><b>Appearance</b></label><select id="theme">
+        <option value="auto">Automatic</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select></div>
     </div>
   </section>
 </main>
@@ -460,7 +499,7 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
 <dialog id="billDlg" aria-labelledby="billT">
   <form novalidate>
     <h2 id="billT" tabindex="-1" autofocus>Bill</h2>
-    <div class="field"><label for="bName">Name</label><input id="bName" type="text" maxlength="40" autocomplete="off" placeholder="Rent"></div>
+    <div class="field"><label for="bName">Name</label><input id="bName" type="text" maxlength="40" autocomplete="off" placeholder="Rent"><div class="chips" id="billChips"></div></div>
     <div class="field"><label for="bAmount">Amount each month</label><div class="money"><span>RM</span><input id="bAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
     <div class="field"><label for="bDay">Day of the month</label><select id="bDay"></select></div>
     <div class="field"><label for="bTimes">How many payments?</label><select id="bTimes"></select><p class="soft" id="bEnd"></p></div>
@@ -471,6 +510,22 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
   </form>
 </dialog>
 
+<dialog id="monthDlg" aria-label="Choose a month">
+  <div class="row"><h2 id="mYear" tabindex="-1" autofocus aria-live="polite"></h2>
+    <span class="mstep"><button id="mPrev" type="button" aria-label="Previous year">‹</button><button id="mNext" type="button" aria-label="Next year">›</button></span></div>
+  <div class="mgrid" id="mGrid"></div>
+  <div class="two"><button class="btn" type="button" data-close>Cancel</button><button class="btn" id="mNow" type="button">This month</button></div>
+</dialog>
+
+<dialog id="puDlg" aria-labelledby="puDlgT">
+  <form novalidate>
+    <h2 id="puDlgT" tabindex="-1" autofocus></h2>
+    <div class="field"><label for="puTotal">Correct total for this day</label><input id="puTotal" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0"></div>
+    <p class="err" id="puErr" hidden>Enter a number, like 50 or 0.</p>
+    <div class="two"><button class="btn" type="button" data-close>Cancel</button><button class="btn main" type="submit">Save</button></div>
+  </form>
+</dialog>
+
 <nav aria-label="Main">
   <div>
     <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
@@ -478,7 +533,6 @@ nav #add svg { width: 28px; height: 28px; stroke-width: 2.2; }
     <button type="button" id="add" aria-label="Add spending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button type="button" data-tab="goalTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></svg>Goals</button>
     <button type="button" data-tab="push"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11"/></svg>Push-ups</button>
-    <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg>Settings</button>
   </div>
 </nav>
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>Undo</button></div>
@@ -909,7 +963,7 @@ function drawChips() {
   const chip = (label, fill) => button(label, "", () => { fill(); for (const id of ["what", "amount"]) if ($(id).value) $(id + "Err").hidden = true; });
   $("chips").replaceChildren(
     ...usual.map(u => chip((u.what.length > 20 ? u.what.slice(0, 19) + "…" : u.what) + " " + plain(u.sen), () => { $("what").value = u.what; $("amount").value = plain(u.sen); setPick(u.budget); })),
-    ...names.map(q => chip(q, () => { $("what").value = q; guessBudget(); })));
+    ...names.map(q => chip(q, () => { $("what").value = q; guessBudget(); if (!$("amount").value) $("amount").focus(); })));
 }
 
 function showValue(input, sen) {
@@ -928,17 +982,10 @@ function render() {
   const now = today(), thisMonth = nowMonth();
   const data = getMonth(month), list = inMonth(month);
 
-  // Month list
-  const known = [...Object.keys(state.months), ...state.spending.map(s => periodOf(s.date)), month].sort();
-  let a = shift(thisMonth, -12), z = shift(thisMonth, 12);
-  if (known[0] < a) a = known[0];
-  if (known[known.length - 1] > z) z = known[known.length - 1];
-  const options = [];
-  for (let m = a; m <= z; m = shift(m, 1)) options.push(new Option(monthName(m), m, false, m === month));
-  $("month").replaceChildren(...options);
+  $("monthText").textContent = monthName(month);
   $("goNow").hidden = month === thisMonth;
   $("range").hidden = state.payday === 1;
-  $("range").textContent = `${dayMonth(firstDay(month))} to ${dayMonth(lastDay(month))}`;
+  $("range").textContent = `${dayMonth(firstDay(month))} – ${dayMonth(lastDay(month))}`;
   $("prev").disabled = month <= "2000-01";
   $("next").disabled = month >= "2099-12";
 
@@ -1013,7 +1060,8 @@ function render() {
   $("dailyLeft").classList.toggle("badtext", dailyLeft < 0);
   const days = month < thisMonth ? 0 : daysBetween(month === thisMonth ? now : firstDay(month), lastDay(month)) + 1;
   const per = $("perDay");
-  if (!days) per.textContent = "This month has ended.";
+  if (days === 1 && month === thisMonth && dailyLeft > 0) per.textContent = "Last day. Your new month starts tomorrow.";
+  else if (!days) per.textContent = "This month has ended.";
   else if (dailyLeft < 0) per.textContent = "Over your Daily usage budget.";
   else if (dailyLeft === 0) per.textContent = "Nothing left for the rest of the month.";
   else {
@@ -1022,6 +1070,7 @@ function render() {
       month !== thisMonth ? ` for ${days} days` : days === 1 ? " for today, the last day" : ` for ${days} days, until ${dayMonth(lastDay(month))}`);
   }
 
+  $("puCard").hidden = month !== thisMonth;
   $("payday").value = state.payday;
   drawGoals();
   drawBills();
@@ -1072,7 +1121,6 @@ function drawGoals() {
   const nowBudgets = getMonth(nowMonth()).budgets, live = state.goals.filter(g => !g.hidden);
   $("goalEmpty").hidden = live.length > 0;
   $("goalAdd").hidden = !live.length;
-  $("goalSafe").hidden = live.some(g => g.name === "Emergency fund");
   $("goals").replaceChildren(...live.map(g => {
     const i = goalInfo(g), box = el("div", "card goal"), top = el("div", "row"), bar = el("span", "bar"), fill = el("i");
     const e = button("Edit", "link", () => openGoal(g.id));
@@ -1087,7 +1135,7 @@ function drawGoals() {
     if (!i.toGo) box.append(el("p", "soft", "Ready. When you pay, choose this goal as the budget."));
     else if (i.late) box.append(el("p", "warntext", "The date has passed. Edit the goal to choose a new month."));
     else if (i.each) {
-      box.append(el("p", "soft", `${short(i.each)} a month until ${monthName(g.month)}` + (i.due ? "" : ". Done for this month.") + (g.auto ? (i.due ? ", automatic" : " Automatic.") : "")));
+      box.append(el("p", "soft", `${short(i.each)} a month until ${monthName(g.month)}` + (i.due ? "" : ". Done for this month.") + (g.auto && !i.due ? " Automatic." : "")));
       const have = nowBudgets[g.from];
       if (have && i.each > have) box.append(el("p", "note", `More than your ${budgetName(g.from)} budget of ${short(have)}. Try a later month${g.from === "fun" ? " or take it from Saving" : ""}.`));
     }
@@ -1109,9 +1157,6 @@ function drawBills() {
     return lineButton(b.name, "Next on " + shortDay(billDate(b, b.next)).slice(5) + ends, el("span", "num go", short(b.sen)), () => openBill(b.id));
   }));
   $("billInfo").textContent = list.length ? short(sum(list)) + " a month, added on their day" : "Enter a bill once. The app adds it every month.";
-  const left = BILLS.filter(n => !live.some(b => b.name.toLowerCase() === n.toLowerCase()));
-  $("billChips").replaceChildren(...left.map(n => button("+ " + n, "", () => openBill(null, n))));
-  $("billChips").hidden = !left.length;
 }
 
 const DAYS = 3;   // days of spending shown on Home
@@ -1205,7 +1250,26 @@ $("reshare").onclick = () => { const m = ownMonth(month); m.auto = true; if (m.s
 $("prev").onclick = () => openMonth(shift(month, -1));
 $("next").onclick = () => openMonth(shift(month, 1));
 $("goNow").onclick = () => openMonth(nowMonth());
-$("month").onchange = e => openMonth(e.target.value);
+// Month picker: twelve months at a time. A dot marks a month that has something in it.
+let pickYear = 0;
+function drawMonths() {
+  const now = nowMonth(), used = new Set(state.spending.map(s => periodOf(s.date)));
+  for (const m in state.months) if (state.months[m].salary) used.add(m);
+  $("mYear").textContent = pickYear;
+  $("mPrev").disabled = pickYear <= 2000;
+  $("mNext").disabled = pickYear >= 2099;
+  $("mGrid").replaceChildren(...MONTHS.map((name, i) => {
+    const m = pickYear + "-" + two(i + 1);
+    const b = button(name.slice(0, 3), (m === now ? "now" : "") + (used.has(m) ? " has" : ""), () => { $("monthDlg").close(); openMonth(m); });
+    b.setAttribute("aria-label", monthName(m) + (m === now ? ", this month" : "") + (used.has(m) ? ", has entries" : ""));
+    b.setAttribute("aria-pressed", String(m === month));
+    return b;
+  }));
+}
+$("monthOpen").onclick = () => { pickYear = +month.slice(0, 4); drawMonths(); $("monthDlg").showModal(); };
+$("mPrev").onclick = () => { pickYear--; drawMonths(); };
+$("mNext").onclick = () => { pickYear++; drawMonths(); };
+$("mNow").onclick = () => { $("monthDlg").close(); openMonth(nowMonth()); };
 $("reportOpen").onclick = () => openReport(month);
 $("showAll").onclick = () => { showAll = !showAll; render(); };
 
@@ -1428,6 +1492,15 @@ function openBill(id, name = "") {
   editing = id;
   $("billT").textContent = b ? "Edit bill" : "New bill";
   $("bName").value = b ? b.name : name;
+  // Quick names for a new bill, without the ones you already have.
+  const quick = b ? [] : BILLS.filter(n => !state.bills.some(x => !billDone(x) && x.name.toLowerCase() === n.toLowerCase()));
+  $("billChips").replaceChildren(...quick.map(n => button(n, "", () => {
+    $("bName").value = n;
+    $("bTimes").value = n === "PayLater" ? 6 : 0;
+    showEnd();
+    $("bAmount").focus();
+  })));
+  $("billChips").hidden = !quick.length;
   $("bAmount").value = b ? plain(b.sen) : "";
   $("bDay").value = b ? b.day : 1;
   // Payments already made cannot be taken away from the count.
@@ -1524,18 +1597,19 @@ function pickPush(k) {
 function movePush(by) { const d = asDate(pushDay || today()); d.setDate(d.getDate() + by); pickPush(dayKey(d)); }
 function drawPush(centre) {
   const now = today(), k = pushDay || now;
-  $("puDate").max = now;
-  $("puDate").value = k;
   $("puNext").disabled = k >= now;
   $("puLabel").textContent = k === now ? "Push-ups today" : "Push-ups on " + shortDay(k);
   $("puCount").textContent = many(pushOn(k));
+  $("puHomeN").textContent = many(pushOn(now));
   $("puMonth").textContent = many(pushSum(k.slice(0, 7)));
-  $("puMonthL").textContent = "in " + monthName(k.slice(0, 7));
+  $("puMonthL").textContent = MONTHS[+k.slice(5, 7) - 1].slice(0, 3) + " " + k.slice(0, 4);
   $("puYear").textContent = many(pushSum(pushYear + "-"));
-  $("puYearL").textContent = "in " + pushYear;
-  $("puYearT").textContent = pushYear;
+  $("puYearL").textContent = "Year " + pushYear;
   $("puYNext").disabled = pushYear >= +now.slice(0, 4);
-  $("puYPrev").disabled = pushYear <= 2000;
+  // Year arrows only appear once there is more than one year to look at.
+  const first = Math.min(+now.slice(0, 4), +k.slice(0, 4), ...Object.keys(push).map(Number));
+  $("puYears").hidden = first >= +now.slice(0, 4);
+  $("puYPrev").disabled = pushYear <= first;
   // One square a day, weeks start on Monday.
   const cells = [], d = new Date(pushYear, 0, 1), off = (d.getDay() + 6) % 7;
   for (let i = off; d.getFullYear() === pushYear; d.setDate(d.getDate() + 1), i++) {
@@ -1555,18 +1629,36 @@ function drawPush(centre) {
     box.scrollLeft = on ? on.offsetLeft - box.offsetLeft - box.clientWidth * .7 : 0;
   }
 }
-for (const n of [5, 10, 20, 50]) $("puAdd").append(button("+" + n, "btn main", () => putPush(pushDay || today(), pushOn(pushDay || today()) + n)));
-function readPush() {
-  const t = $("puNum").value.trim();
-  if (!/^\d+$/.test(t)) { toast("Type a number first, like 25."); $("puNum").focus(); return null; }
+for (const n of [5, 10, 20, 50]) $("puAdd").append(button("+" + n, "btn", () => putPush(pushDay || today(), pushOn(pushDay || today()) + n)));
+const pushCount = text => /^\d{1,5}$/.test(text.trim()) ? +text : null;
+$("puForm").onsubmit = e => {
+  e.preventDefault();
+  const n = pushCount($("puNum").value), k = pushDay || today();
+  if (n === null) { toast("Type a number first, like 25."); $("puNum").focus(); return; }
   $("puNum").value = "";
-  return +t;
-}
-$("puForm").onsubmit = e => { e.preventDefault(); const n = readPush(), k = pushDay || today(); if (n !== null) putPush(k, pushOn(k) + n); };
-$("puSet").onclick = () => { const n = readPush(); if (n !== null) putPush(pushDay || today(), n); };
+  putPush(k, pushOn(k) + n);
+};
+$("puEdit").onclick = () => {
+  const k = pushDay || today();
+  $("puDlgT").textContent = k === today() ? "Push-ups today" : "Push-ups on " + shortDay(k);
+  $("puTotal").value = pushOn(k) || "";
+  $("puErr").hidden = true;
+  $("puDlg").dataset.day = k;
+  $("puDlg").showModal();
+};
+$("puDlg").querySelector("form").onsubmit = e => {
+  e.preventDefault();
+  const n = pushCount($("puTotal").value);
+  $("puErr").hidden = n !== null;
+  if (n === null) { $("puTotal").focus(); return; }
+  $("puDlg").close();
+  putPush($("puDlg").dataset.day, n);
+};
+$("puHome").onclick = () => { openTab("push"); pickPush(today()); };
+$("puHome10").onclick = () => putPush(today(), pushOn(today()) + 10);
+$("puHome20").onclick = () => putPush(today(), pushOn(today()) + 20);
 $("puPrev").onclick = () => movePush(-1);
 $("puNext").onclick = () => movePush(1);
-$("puDate").onchange = () => { if (realDate($("puDate").value)) pickPush($("puDate").value); };
 $("puYPrev").onclick = () => { pushYear--; drawPush(true); };
 $("puYNext").onclick = () => { pushYear++; drawPush(true); };
 addEventListener("storage", e => { if (e.key === PUSH_KEY) { push = loadPush(); drawPush(); } });
@@ -1618,7 +1710,7 @@ $("file").onchange = async e => {
     if (ok) toast(`Restored ${countDays(pushData)} days of push-ups.`, () => { push = old; savePush(); drawPush(); });
     return;
   }
-  if (!data) { toast("That is not a My Money backup file. Nothing was changed."); return; }
+  if (!data) { toast("That is not a Daybook backup file. Nothing was changed."); return; }
   if (!confirm(`This backup has ${data.spending.length} spending items. It will replace the ${state.spending.length} items on this phone now.${pushData ? " Your push-ups will be replaced too." : ""} Continue?`)) return;
   const before = state, pushBefore = push;
   if (pushData) { push = pushData; savePush(); drawPush(); }
@@ -1627,7 +1719,7 @@ $("file").onchange = async e => {
 };
 
 /* ---------- Payday ---------- */
-for (let i = 1; i <= 28; i++) $("payday").append(new Option(i === 1 ? "Day 1 (normal month)" : "Day " + i, i));
+for (let i = 1; i <= 28; i++) $("payday").append(new Option(i === 1 ? "Day 1" : "Day " + i, i));
 $("payday").onchange = () => {
   // Bills keep their real dates when the month moves.
   const dates = state.bills.map(b => [billDate(b, b.start), billDate(b, b.next)]);
@@ -1656,6 +1748,7 @@ function openTab(id) {
   for (const b of document.querySelectorAll("[data-tab]"))
     if (b.dataset.tab === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   $("monthBar").hidden = !!TITLES[id];
+  $("goNow").hidden = !!TITLES[id] || month === nowMonth();
   $("appName").hidden = !!TITLES[id];
   $("title").hidden = !TITLES[id];
   $("title").textContent = TITLES[id] || "";
@@ -1691,6 +1784,8 @@ $("installClose").onclick = () => { setItem("my-money-install", "hide"); $("inst
 
 runBills();
 openMonth(month);
+drawPush();
+openTab("home");
 if (loadProblem) toast("Your saved data could not be read. Please restore your last backup.");
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
